@@ -1,0 +1,4652 @@
+--!nonstrict
+local UO,UN,US,V2,M,UD,NK=UDim2.fromOffset,UDim2.new,UDim2.fromScale,Vector2.new,Color3.fromRGB,UDim.new,NumberSequenceKeypoint.new
+local mf,mc,mx=math.floor,math.clamp,math.max
+local Players=game:GetService("Players")
+local TweenService=game:GetService("TweenService")
+local UserInputService=game:GetService("UserInputService")
+local RunService=game:GetService("RunService")
+local Stats=game:GetService("Stats")
+local TeleportService=game:GetService("TeleportService")
+local GuiService=game:GetService("GuiService")
+local ContentProvider=game:GetService("ContentProvider")
+local HttpService=game:GetService("HttpService")
+local CollectionService=game:GetService("CollectionService")
+local Workspace=game:GetService("Workspace")
+local Lighting=game:GetService("Lighting")
+local CoreGui=nil
+pcall(function() CoreGui=game:GetService("CoreGui") end)
+if not game:IsLoaded() then game.Loaded:Wait() end
+local player=Players.LocalPlayer
+while not player do task.wait() player=Players.LocalPlayer end
+local da=player:WaitForChild("PlayerGui")
+local eF=(getgenv and getgenv()) or _G
+if eF.RSB_Unload then pcall(eF.RSB_Unload) end
+local cP="RSB_Hub_v3.json"
+local O={}
+do
+local ok,raw=pcall(function() return isfile and isfile(cP) and readfile(cP) end)
+if ok and type(raw)=="string" then
+local gc,data=pcall(function() return HttpService:JSONDecode(raw) end)
+if gc and type(data)=="table" then O=data end
+end
+end
+local b3=false
+local function W()
+if b3 or not writefile then return end
+b3=true
+task.delay(0.6,function()
+b3=false
+pcall(function() writefile(cP,HttpService:JSONEncode(O)) end)
+end)
+end
+local function dY()
+local ok,hui=pcall(function() return gethui and gethui() end)
+if ok and typeof(hui)=="Instance" then return hui end
+if CoreGui then
+local gc=pcall(function()
+local t=Instance.new("Folder")
+t.Parent=CoreGui
+t:Destroy()
+end)
+if gc then return CoreGui end
+end
+return da
+end
+local cq="4.9.0"
+local dZ="RSB"
+-- [FIX] Logo image changed to the requested asset ID
+local fd={"133823543323248"}
+local bo=nil
+local aW=V2(570,345)
+local fe=V2(760,460)
+local function ck()
+return Workspace.CurrentCamera or Workspace:WaitForChild("Camera",5)
+end
+local j={
+Accent=M(255,128,24),
+Text=M(255,255,255),
+Sub=M(208,208,222),
+Glass=M(30,30,38),
+Face=M(66,66,78),
+Base=M(16,16,20),
+Track=M(70,70,80),
+Good=M(52,211,120),
+Warn=M(255,196,61),
+Bad=M(255,84,84),
+White=Color3.new(1,1,1),
+Black=Color3.new(0,0,0),
+Dark=M(18,18,22),
+}
+local cv={
+Orange=M(255,128,24),
+Gold=M(255,205,84),
+Cyan=M(64,210,255),
+Violet=M(165,125,255),
+Rose=M(255,99,146),
+Emerald=M(46,213,142),
+Ruby=M(235,64,64),
+}
+local et,N,bN,FONT_M=Enum.Font.GothamMedium,Enum.Font.GothamBold,Enum.Font.Gotham,Enum.Font.RobotoMono
+local D={
+open=true,maximized=false,reduceMotion=false,notifications=true,notifDuration=3.5,
+userScale=1,currentTab=nil,toggleKey=Enum.KeyCode.RightShift,
+}
+do
+if cv[O.accent] then j.Accent=cv[O.accent] end
+D.userScale=({Compact=0.8,Normal=0.9,Full=1})[O.size] or 1
+if type(O.notifications)=="boolean" then D.notifications=O.notifications end
+D.notifDuration=({Short=2.2,Normal=3.5,Long=6})[O.notifLen] or 3.5
+if type(O.reduceMotion)=="boolean" then D.reduceMotion=O.reduceMotion end
+if type(O.key)=="string" then
+local ok,kc=pcall(function() return Enum.KeyCode[O.key] end)
+if ok and kc then D.toggleKey=kc end
+end
+D.lang=(O.lang=="ar") and "ar" or "en"
+end
+D.minimized,D.portrait=false,nil
+
+D.TR={
+["Home"]="الرئيسية",["Player"]="اللاعب",["Teleport"]="الانتقال",["Auto Kill"]="القتل التلقائي",["Aim"]="التصويب",["Settings"]="الإعدادات",
+["Search this page…"]="ابحث في هذه الصفحة…",
+["Quick teleport"]="انتقال سريع",["Players"]="اللاعبون",["Auto teleport"]="انتقال تلقائي",["Floating button"]="الزر العائم",["Options"]="خيارات",["Utilities"]="أدوات",
+["Auto kill"]="القتل التلقائي",["Targeting"]="الاستهداف",["Attack"]="الهجوم",["Movement"]="الحركة",["Live status"]="الحالة المباشرة",["Character"]="الشخصية",["Fly"]="الطيران",
+["Main"]="الرئيسي",["Presets"]="إعدادات جاهزة",["Feel"]="الإحساس",["Visuals"]="المرئيات",["Interface"]="الواجهة",["Actions"]="إجراءات",
+["Nearest"]="الأقرب",["Random"]="عشوائي",["Lowest HP"]="أقل صحة",["Low HP"]="صحة منخفضة",["Back"]="رجوع",["Find player"]="ابحث عن لاعب",["name…"]="اسم…",
+["Type a name, press Enter to teleport"]="اكتب اسمًا ثم اضغط Enter للانتقال",["No players to teleport to"]="لا يوجد لاعبون للانتقال إليهم",["Refresh list"]="تحديث القائمة",
+["Jumps to a target every few seconds"]="ينتقل إلى هدف كل بضع ثوانٍ",["Auto target"]="الهدف التلقائي",["Interval"]="الفاصل",["Follow target"]="تتبع الهدف",
+["Stays next to the selected / nearest player"]="يبقى بجانب اللاعب المحدد / الأقرب",["Follow distance"]="مسافة التتبع",["TP button"]="زر الانتقال",
+["Tap = teleport  |  Hold = auto teleport"]="اضغط = انتقال  |  اضغط مطولًا = انتقال تلقائي",["Button action"]="إجراء الزر",["Button size"]="حجم الزر",
+["Arrive position"]="موضع الوصول",["Behind"]="خلف",["Above"]="فوق",["On target"]="على الهدف",["Skip teammates"]="تجاهل الزملاء",["Include NPCs"]="تضمين الـ NPC",
+["Adds humanoid NPCs to targets"]="يضيف الـ NPC للأهداف",["Save spot"]="حفظ الموقع",["Load spot"]="تحميل الموقع",["Spawn"]="نقطة الولادة",["Blink"]="قفزة",
+["Blink distance"]="مسافة القفزة",["Tap to teleport"]="اضغط للانتقال",["Tap the world to go there (PC: Ctrl + click)"]="اضغط على العالم للذهاب إليه (الكمبيوتر: Ctrl + نقر)",
+["<b>Tips:</b> turn on <b>Auto teleport</b> with <i>Lowest HP</i>, or <b>Follow target</b> after tapping a player in the list. Use <b>Back</b> to return to where you were."]="<b>نصائح:</b> فعّل <b>الانتقال التلقائي</b> مع <i>أقل صحة</i>، أو <b>تتبع الهدف</b> بعد الضغط على لاعب في القائمة. استخدم <b>رجوع</b> للعودة إلى مكانك السابق.",
+["Target"]="الهدف",["Kills"]="القتلات",["Priority"]="الأولوية",["Search range"]="نطاق البحث",["Wall check"]="فحص الجدران",["Ignore targets behind walls"]="تجاهل الأهداف خلف الجدران",
+["Attack range"]="نطاق الهجوم",["Attack rate"]="معدل الهجوم",["Face target"]="مواجهة الهدف",["Auto equip tool"]="تجهيز الأداة تلقائيًا",
+["Equips the first tool in your backpack"]="يجهز أول أداة في حقيبتك",["Touch hits"]="ضربات اللمس",["Registers melee hits (firetouchinterest)"]="يسجل ضربات الاحتكاك (firetouchinterest)",
+["Not supported by this executor"]="غير مدعوم في هذا المنفذ",["Hit all in range"]="ضرب الكل في النطاق",["Kill-aura style, every target in reach"]="نمط الهالة، كل هدف في المتناول",
+["None"]="بدون",["Stick"]="لصق",["Stick distance"]="مسافة اللصق",["Reset kills"]="إعادة تعيين القتلات",["Attacks the chosen target with your equipped tool"]="يهاجم الهدف المختار بالأداة المجهزة",
+["<b>Note:</b> it works with tools that react to <i>Activate</i> or touch. Games that validate damage on the server may ignore it. For guns, use it together with the <b>Aim</b> tab."]="<b>ملاحظة:</b> يعمل مع الأدوات التي تستجيب للتفعيل أو اللمس. الألعاب التي تتحقق من الضرر على السيرفر قد تتجاهله. للأسلحة النارية استخدمه مع تبويب <b>التصويب</b>.",
+["Aim assist"]="مساعد التصويب",
+["<b>Home</b>"]="<b>الرئيسية</b>",
+["Tap the floating <b>AIM</b> button to toggle aim assist. Open the Aim tab for settings."]="اضغط على زر <b>AIM</b> العائم لتشغيل أو إيقاف مساعد التصويب. افتح تبويب التصويب للإعدادات.",
+["WalkSpeed"]="سرعة المشي",["JumpPower"]="قوة القفز",["Field of view"]="مجال الرؤية",["Infinite jump"]="قفز لا نهائي",["Fly speed"]="سرعة الطيران",["Up"]="أعلى",["Down"]="أسفل",
+["Move with joystick / WASD"]="تحرك بالعصا / WASD",
+["Master switch (F6)"]="المفتاح الرئيسي (F6)",["Mode"]="الوضع",["Toggle"]="تبديل",["Hold"]="إمساك",["Always"]="دائمًا",["OnTouch"]="عند اللمس",["Aim part"]="جزء التصويب",
+["Head"]="الرأس",["Torso"]="الجذع",["Smart"]="ذكي",["SOFT"]="ناعم",["BALANCED"]="متوازن",["STRONG"]="قوي",["ULTRA"]="فائق",
+["FOV radius"]="نصف قطر FOV",["Strength"]="القوة",["Smoothing"]="النعومة",["Max distance"]="أقصى مسافة",["Team check"]="فحص الفريق",["Sticky target"]="هدف ثابت",
+["Show FOV circle"]="إظهار دائرة FOV",["Show target marker"]="إظهار علامة الهدف",["Show AIM button"]="إظهار زر AIM",["Debug text"]="نص التصحيح",
+["Enable ESP"]="تفعيل ESP",["Boxes"]="مربعات",["Tracers"]="خطوط التتبع",["Highlight (chams)"]="تظليل (Chams)",["Names"]="الأسماء",["Health bar"]="شريط الصحة",["Distance"]="المسافة",
+["Visibility colours"]="ألوان الرؤية",["Green = visible, red = behind a wall"]="أخضر = مرئي، أحمر = خلف جدار",["Team colours"]="ألوان الفريق",
+["Used when visibility colours are off"]="تُستخدم عند إيقاف ألوان الرؤية",["NPCs"]="الـ NPC",["Show teammates"]="إظهار الزملاء",["Tracer origin"]="أصل الخطوط",
+["Bottom"]="أسفل",["Center"]="وسط",["Top"]="أعلى",["ESP distance"]="مسافة ESP",
+["Accent colour"]="لون التمييز",["Font"]="الخط",["Window size"]="حجم النافذة",["Compact"]="مضغوط",["Normal"]="عادي",["Full"]="كامل",["Notifications"]="الإشعارات",
+["Notification length"]="مدة الإشعار",["Short"]="قصير",["Long"]="طويل",["Reduce motion"]="تقليل الحركة",["Intro animation"]="حركة المقدمة",
+["ASCII number portrait intro on load"]="مقدمة ASCII عند التحميل",["Background blur"]="تمويه الخلفية",["Blurs the game behind the window"]="يموّه اللعبة خلف النافذة",
+["Toggle key"]="مفتاح الإظهار",["Keyboard shortcut to open / close"]="اختصار لوحة المفاتيح للفتح / الإغلاق",["Respawn"]="إعادة الظهور",["Rejoin"]="إعادة الدخول",
+["Unload RSB"]="إلغاء تحميل RSB",["Language"]="اللغة",
+["Unload RSB?"]="هل تريد إلغاء تحميل RSB؟",["Everything will be removed and restored."]="سيتم حذف كل شيء واستعادة الإعدادات.",["Unload"]="إلغاء التحميل",["Cancel"]="إلغاء",["Confirm"]="تأكيد",
+["No players found"]="لم يتم العثور على لاعبين",["Returned to previous spot"]="عدت إلى الموقع السابق",["No previous position"]="لا يوجد موقع سابق",["Player not found"]="اللاعب غير موجود",
+["Stopped"]="توقف",["Position saved"]="تم حفظ الموقع",["Teleported to saved spot"]="تم الانتقال إلى الموقع المحفوظ",["No saved position"]="لا يوجد موقع محفوظ",
+["Teleported to spawn"]="تم الانتقال إلى نقطة الولادة",["No spawn found"]="لم يتم العثور على نقطة ولادة",["Following target"]="يتتبع الهدف",["Follow"]="تتبع",["Started"]="بدأ",
+["Turned ON"]="تم التشغيل",["Turned OFF"]="تم الإيقاف",["Preset"]="إعداد جاهز",["Unknown key name"]="اسم مفتاح غير معروف",["Tap teleport"]="الانتقال بالضغط",
+["Tap the ground to teleport"]="اضغط على الأرض للانتقال",["Off"]="متوقف",["No tool equipped or in backpack"]="لا توجد أداة مجهزة أو في الحقيبة",["Tap the AIM button to turn assist on / off."]="اضغط زر AIM لتشغيل أو إيقاف المساعد.",
+["Assist works while you hold AIM (RMB / L2)."]="يعمل المساعد أثناء الضغط على AIM (زر الفأرة الأيمن / L2).",["Always on. Tap AIM to disable."]="يعمل دائمًا. اضغط AIM للإيقاف.",
+["Assist works while a finger is on the screen."]="يعمل المساعد أثناء لمس الشاشة.",["Tools"]="الأدوات",["Protection"]="الحماية",["Performance"]="الأداء",["Lighting"]="الإضاءة",["Spectate"]="مراقبة لاعب",["Waypoints"]="نقاط محفوظة",["Server"]="السيرفر",
+["Anti-AFK"]="منع الطرد للخمول",["Prevents the idle kick (20 min)"]="يمنع الطرد بسبب الخمول (20 دقيقة)",["FPS boost"]="رفع الأداء",["Disables shadows, particles and post effects"]="يعطل الظلال والجسيمات والتأثيرات",
+["FPS cap"]="حد الإطارات",["Fullbright"]="إضاءة كاملة",["Removes darkness"]="يزيل الظلام",["No fog"]="إزالة الضباب",["Time of day"]="وقت اليوم",["Noclip"]="اختراق الجدران",["Walk through walls"]="المشي عبر الجدران",
+["Gravity"]="الجاذبية",["Reset gravity"]="إعادة الجاذبية",["Spectating"]="يراقب",["Prev"]="السابق",["Next"]="التالي",["Stop"]="إيقاف",["No other players"]="لا يوجد لاعبون آخرون",
+["Waypoint name"]="اسم النقطة",["Save here"]="حفظ هنا",["Clear all"]="مسح الكل",["No waypoints saved"]="لا توجد نقاط محفوظة",["Waypoint saved"]="تم حفظ النقطة",["Limit reached (30)"]="تم الوصول للحد (30)",
+["Server players"]="لاعبو السيرفر",["Place ID"]="معرّف المكان",["Server hop"]="تبديل السيرفر",["Low-pop server"]="سيرفر قليل اللاعبين",["Rejoin same server"]="العودة لنفس السيرفر",
+["Copy place ID"]="نسخ معرّف المكان",["Copy job ID"]="نسخ معرّف السيرفر",["Searching…"]="جارٍ البحث…",["No server found"]="لم يتم العثور على سيرفر",["Copied"]="تم النسخ",["Clipboard"]="الحافظة",
+["Clipboard not supported"]="النسخ غير مدعوم",["Online icons"]="أيقونات الإنترنت",["Loads the icon pack from GitHub. Off = built-in emoji icons"]="يحمّل حزمة الأيقونات من GitHub. إيقافه = أيقونات إيموجي مدمجة",
+["Re-execute the script to apply"]="أعد تشغيل السكربت للتطبيق",
+["Fly mode"]="وضع الطيران",["Camera"]="الكاميرا",["Level"]="أفقي",["Fly smoothing"]="نعومة الطيران",["Fly tilt"]="ميلان الشخصية",["Leans the character while flying"]="يميل الشخصية أثناء الطيران",
+["Fly hotkeys"]="اختصارات الطيران",["F = toggle · E/Space = up · Q/Ctrl = down · Shift = boost"]="F = تشغيل · E/Space = صعود · Q/Ctrl = نزول · Shift = تسريع",
+["Fly panel"]="قائمة الطيران",["Small draggable fly menu"]="قائمة طيران صغيرة قابلة للسحب",["No character"]="لا توجد شخصية",
+["Search all features…"]="ابحث في كل المميزات…",["No results"]="لا توجد نتائج",
+["Use the search box above to find <b>any feature</b> in any tab and jump straight to it. Tabs: Player · Fly · Teleport · Spectate · Aim · ESP · Visuals · Performance · Server · Settings."]="استخدم مربع البحث بالأعلى للعثور على <b>أي ميزة</b> في أي تبويب والانتقال إليها مباشرة. التبويبات: اللاعب · الطيران · الانتقال · المراقبة · التصويب · ESP · المرئيات · الأداء · السيرفر · الإعدادات.",
+["Language changed"]="تم تغيير اللغة",
+}
+D.TR["Fly animation"]="حركة الطيران"
+D.TR["Fly style"]="نمط الطيران"
+D.TR["Superman"]="سوبرمان"
+D.TR["Wings"]="أجنحة"
+D.TR["Ninja"]="نينجا"
+D.TR["Pro flight pose, wing trails and hover motion"]="وضعية طيران احترافية مع أثر الأجنحة وحركة التحليق"
+D.TR["Stability"]="الثبات"
+D.TR["Yield to my input"]="التراجع عند تحريكي"
+D.TR["Eases the assist while you steer the camera yourself"]="يخفف المساعد عندما تحرّك الكاميرا بنفسك"
+D.TR["Deadzone"]="المنطقة الميتة"
+D.TR["Engage time"]="زمن الالتحام"
+D.TR["Magnetism"]="الجاذبية"
+D.TR["Priority"]="الأولوية"
+D.TR["Prediction (lead)"]="التنبؤ بالحركة"
+D.TR["Leads moving targets"]="يتقدّم على الأهداف المتحركة"
+D.TR["Projectile speed"]="سرعة المقذوف"
+D.TR["Corner boxes"]="صناديق بزوايا"
+D.TR["Cleaner corner-style boxes"]="صناديق أنظف بنمط الزوايا"
+D.TR["Skeleton"]="الهيكل العظمي"
+D.TR["Head dot"]="نقطة الرأس"
+D.TR["Off-screen arrows"]="أسهم خارج الشاشة"
+D.TR["Arrow at the screen edge pointing to players outside your view"]="سهم على حافة الشاشة يشير للاعبين خارج مجال رؤيتك"
+D.TR["Health number"]="رقم الصحة"
+D.TR["Held tool"]="الأداة المحمولة"
+D.TR["Ignore dead"]="تجاهل الموتى"
+D.TR["Skips players that are dead or respawning"]="يتجاهل اللاعبين الميتين أو الذين يعاودون الظهور"
+D.TR["Target"]="استهداف"
+D.TR["Players"]="اللاعبون"
+D.TR["Selected"]="المحدد"
+D.TR["Search player"]="بحث عن لاعب"
+D.TR["No other players"]="لا يوجد لاعبون آخرون"
+D.TR["Actions"]="الإجراءات"
+D.TR["Copy name"]="نسخ الاسم"
+D.TR["Copy ID"]="نسخ المعرّف"
+D.TR["View player"]="مشاهدة اللاعب"
+D.TR["Camera follows the selected player"]="الكاميرا تتبع اللاعب المحدد"
+D.TR["Sit on head"]="الجلوس فوق الرأس"
+D.TR["Stays seated above the player's head"]="يبقى جالسًا فوق رأس اللاعب"
+D.TR["Orbit around"]="الدوران حوله"
+D.TR["Circles around the selected player"]="يدور حول اللاعب المحدد"
+D.TR["Follow behind"]="ملاحقته من الخلف"
+D.TR["Sticks right behind the selected player"]="يلتصق خلف اللاعب المحدد"
+D.TR["Head height"]="ارتفاع الرأس"
+D.TR["Orbit radius"]="نصف قطر الدوران"
+D.TR["Orbit speed"]="سرعة الدوران"
+D.TR["Highlight player"]="تمييز اللاعب"
+D.TR["Glowing outline through walls"]="حدود مضيئة عبر الجدران"
+D.TR["Aim at him only"]="التصويب عليه فقط"
+D.TR["Aim assist only locks onto the selected player"]="مساعد التصويب يقفل على اللاعب المحدد فقط"
+D.TR["Fling"]="فلنق"
+D.TRL={}
+for k,v in D.TR do D.TRL[k:lower()]=v end
+D.trans=function(o)
+if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+local k=D.TRL[o.Text:lower()]
+if k then
+o:SetAttribute("EN",o.Text)
+if D.lang=="ar" then o.Text=k end
+end
+if o:IsA("TextBox") then
+local pk=D.TRL[o.PlaceholderText:lower()]
+if pk then
+o:SetAttribute("ENP",o.PlaceholderText)
+if D.lang=="ar" then o.PlaceholderText=pk end
+end
+end
+end
+end
+local fB={}
+local function Q(c) table.insert(fB,c) return c end
+local function aB(fn,...)
+if not fn then return end
+local ok,err=pcall(fn,...)
+if not ok then warn("[RSB] "..tostring(err)) end
+end
+local cH={}
+local function J(fn)
+aB(fn,j.Accent)
+table.insert(cH,fn)
+end
+local function eX(c)
+j.Accent=c
+for _,fn in cH do aB(fn,c) end
+end
+local function tw(cR,time,dq,style,dl)
+local t=D.reduceMotion and math.min(time,0.08) or time
+local fz=TweenService:Create(cR,TweenInfo.new(t,style or Enum.EasingStyle.Quint,dl or Enum.EasingDirection.Out),dq)
+fz:Play()
+return fz
+end
+local zA={BT="BackgroundTransparency",BC="BackgroundColor3",AP="AnchorPoint",TC="TextColor3"}
+local function z(gs,dq)
+local aU=Instance.new(gs)
+if aU:IsA("GuiObject") then aU.BorderSizePixel=0 end
+for k,v in dq do
+if k~="Parent" then aU[zA[k] or k]=v end
+end
+aU.Parent=dq.Parent
+if D.trans then D.trans(aU) end
+return aU
+end
+local function C(G,r)
+return z("UICorner",{CornerRadius=UD(0,r),Parent=G})
+end
+local function stroke(G,L,bM,gx)
+return z("UIStroke",{
+Color=L,Transparency=bM,Thickness=gx or 1,
+ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=G,
+})
+end
+local function R(G,c0,c1,gX)
+return z("UIGradient",{Color=ColorSequence.new(c0,c1),Rotation=gX or 90,Parent=G})
+end
+local function P(G,fr,size,L,font,gu)
+return z("TextLabel",{
+BT=1,Text=fr,TextSize=size or 14,
+TC=L or j.Text,Font=font or et,
+TextXAlignment=gu or Enum.TextXAlignment.Left,
+TextTruncate=Enum.TextTruncate.AtEnd,Parent=G,
+})
+end
+local function aj(G,size,aQ,radius,bM)
+local f=z("Frame",{
+Size=size,Position=aQ or UN(),BC=j.Glass,
+BT=(bM or 0.5)*0.4,Parent=G,
+})
+C(f,radius or 14)
+stroke(f,j.White,0.78,1)
+R(f,M(255,255,255),M(190,190,200),90)
+local gM=z("Frame",{Name="EdgeLight",Size=UN(1,-24,0,1),Position=UO(12,1),BC=j.White,BT=0.6,Parent=f})
+z("UIGradient",{
+Transparency=NumberSequence.new({NK(0,1),NK(0.5,0),NK(1,1)}),
+Parent=gM,
+})
+return f
+end
+local dU={}
+dU.M1,dU.TH,dU.MM,dU.EB,dU.XL,dU.XC,dU.XR=Enum.UserInputType.MouseButton1,Enum.UserInputType.Touch,Enum.UserInputType.MouseMovement,Enum.EasingStyle.Back,Enum.TextXAlignment.Left,Enum.TextXAlignment.Center,Enum.TextXAlignment.Right
+dU.LI={WalkSpeed="walk",JumpPower="jump",["Field of view"]="camera",["Infinite jump"]="inf",Fly="fly",["Fly speed"]="speed",["Auto teleport"]="tp",["Auto target"]="aim",Interval="clock",["Follow target"]="follow",["Follow distance"]="ruler",["TP button"]="tp",["Button action"]="tap",["Button size"]="scale",["Blink distance"]="ruler",["Tap to teleport"]="tap",["Arrive position"]="pin",["Find player"]="search",["Auto kill"]="kill",Target="aim",Kills="kill",Priority="sliders",["Search range"]="radar",["Skip teammates"]="team",["Include NPCs"]="robot",["Wall check"]="wall",["Attack range"]="ruler",["Attack rate"]="stopwatch",["Face target"]="aim",["Auto equip tool"]="bag",["Touch hits"]="tap",["Hit all in range"]="aoe",Movement="walk",["Stick distance"]="ruler",["Aim assist"]="aim",Mode="sliders",["Aim part"]="part",["FOV radius"]="fov",Strength="strength",Smoothing="smooth",["Max distance"]="ruler",["Team check"]="team",["Sticky target"]="lock",["Show FOV circle"]="circle",["Show target marker"]="pin",["Show AIM button"]="button",["Debug text"]="code",["Enable ESP"]="esp",Boxes="box",Tracers="tracer",["Highlight (chams)"]="chams",Names="tag",["Health bar"]="heart",Distance="ruler",["Visibility colours"]="colors",["Team colours"]="team",NPCs="robot",["Show teammates"]="team",["Tracer origin"]="origin",["ESP distance"]="ruler",["Accent colour"]="colors",Font="text",["Window size"]="scale",Notifications="bell",["Notification length"]="clock",["Reduce motion"]="wind",["Background blur"]="blur",["Toggle key"]="key",["Intro animation"]="play",Language="text",["Fly mode"]="sliders",["Fly smoothing"]="smooth",["Fly tilt"]="tilt",["Fly panel"]="panel",["Fly animation"]="anim",["Fly hotkeys"]="key",["Anti-AFK"]="lock",["FPS boost"]="fps",["FPS cap"]="stopwatch",Fullbright="camera",["No fog"]="wind",["Time of day"]="clock",Noclip="walk",Gravity="jump",Spectate="esp",["Waypoint name"]="pin",["Online icons"]="code"}
+dU.LI["Corner boxes"]="box"
+dU.LI["Skeleton"]="part"
+dU.LI["Head dot"]="fov"
+dU.LI["Off-screen arrows"]="radar"
+dU.LI["Health number"]="heart"
+dU.LI["Held tool"]="bag"
+dU.LI["Stability"]="smooth"
+dU.LI["Yield to my input"]="tap"
+dU.LI["Deadzone"]="circle"
+dU.LI["Engage time"]="clock"
+dU.LI["Magnetism"]="strength"
+dU.LI["Priority"]="sliders"
+dU.LI["Prediction (lead)"]="aim"
+dU.LI["Projectile speed"]="speed"
+dU.IS,dU.TS,dU.RS=UserInputService,TweenService,RunService
+dU.e1,dU.e2,dU.e3,dU.e4,dU.e5=Enum.SortOrder.LayoutOrder,Enum.ZIndexBehavior.Sibling,Enum.AutomaticSize.Y,Enum.RaycastFilterType.Exclude,Enum.EasingStyle.Quad
+dU.tp,dU.tl=3,"INITIALIZING"
+dU.P=function(p,l)
+if dU.ig then
+dU.tp=mx(dU.tp,p)
+dU.tl=l
+task.wait()
+end
+end
+dU.intro=function()
+local COLS,ROWS,CW=96,27,0.57
+local cam=ck()
+local scr=cam and cam.ViewportSize or V2(800,600)
+if scr.X<50 or scr.Y<50 then scr=V2(800,600) end
+local ls=false
+local ts=mc(mf(scr.X*0.9/(COLS*0.6)),5,8)
+local rowH=ts*1.05
+local pw,ph=COLS*ts*0.6,ROWS*rowH
+local gap=10
+local bw=pw
+local tz=mc(mf(ts*2.4),13,19)
+local sm=mc(mf(ts*1.4),8,11)
+local bh=tz*1.25+sm*4.8+14
+local px=(scr.X-pw)/2
+local py=(scr.Y-(ph+gap+bh))/2
+local bx=px
+local by=py+ph+gap
+local function hash(r,c)
+local n=math.sin(r*127.1+c*311.7)*43758.5453
+return n-mf(n)
+end
+local function ell(x,y,cx,cy,rx,ry)
+local u,v=(x-cx)/rx,(y-cy)/ry
+return u,v,u*u+v*v
+end
+local function lit(u,v,d)
+local nz=math.sqrt(mx(1-d,0))
+return mc(-0.5*u-0.6*v+0.62*nz,0,1)
+end
+local RAMP={"1","7","4","2","5","3","9","6","8","0"}
+local BM={
+R={"1111.","1...1","1...1","1111.","1.1..","1..1.","1...1"},
+S={".1111","1....","1....",".111.","....1","....1","1111."},
+B={"1111.","1...1","1...1","1111.","1...1","1...1","1111."},
+}
+local PW,PH,SX,SY=17,7,5,3
+local bmp={}
+for y=1,PH do
+bmp[y]={}
+for x=1,PW do bmp[y][x]=0 end
+end
+for li,name in ipairs({"R","S","B"}) do
+for y=1,PH do
+for x=1,5 do
+if BM[name][y]:sub(x,x)=="1" then bmp[y][(li-1)*6+x]=1 end
+end
+end
+end
+local offC=mf((COLS-PW*SX)/2)
+local offR=mf((ROWS-PH*SY)/2)
+local function samp(u,v)
+local w,hh=u+0.5,v+0.5
+local x0,y0=mf(w),mf(hh)
+local fx,fy=w-x0,hh-y0
+local function g(x,y)
+if x<1 or x>PW or y<1 or y>PH then return 0 end
+return bmp[y][x]
+end
+local top=g(x0,y0)*(1-fx)+g(x0+1,y0)*fx
+local bot=g(x0,y0+1)*(1-fx)+g(x0+1,y0+1)*fx
+return top*(1-fy)+bot*fy
+end
+local grid={}
+for r=1,ROWS do
+grid[r]={}
+for c=1,COLS do
+local u=(c-0.5-offC)/SX
+local v=(r-0.5-offR)/SY
+local h=hash(r,c)
+local val=samp(u,v)
+local cov=mc((val-0.28)/0.44,0,1)
+local shc=mc((samp(u-0.22,v-0.3)-0.28)/0.44,0,1)
+local b,kind=0,0
+if cov>0.02 then
+b=cov*(0.45+0.55*mc(1.15-(v-0.5)/PH,0,1))
+kind=(val<0.72) and 3 or 1
+elseif shc>0.05 then
+b=0.12*shc
+kind=1
+end
+if b<=0 and h<0.05 then
+b=0.05+h*0.5
+kind=1
+end
+local bb=b+(h-0.5)*0.06
+local ch,lv=" ",0
+if kind==3 then
+lv=7+mc(mf(bb*4),0,2)
+ch=RAMP[mc(mf(bb*10)+1,1,10)]
+elseif bb>=0.035 then
+lv=mc(mf(bb*6)+1,1,6)
+ch=RAMP[mc(mf(bb*10)+1,1,10)]
+end
+grid[r][c]={ch=ch,lv=lv,eye=false,h=h,st=(r/ROWS)*0.72+h*0.18}
+end
+end
+local A=j.Accent
+local ah=A:ToHSV()
+local EC=Color3.fromHSV((ah+0.5)%1,0.55,1)
+local function hex(c)
+return string.format("#%02X%02X%02X",mf(c.R*255+0.5),mf(c.G*255+0.5),mf(c.B*255+0.5))
+end
+local tags={}
+local mul={0.2,0.34,0.52,0.74,1}
+for i=1,5 do tags[i]='<font color="'..hex(A:Lerp(j.Black,1-mul[i]))..'">' end
+tags[6]='<font color="'..hex(A:Lerp(j.White,0.5))..'">'
+tags[7]='<font color="'..hex(EC:Lerp(j.Black,0.62))..'">'
+tags[8]='<font color="'..hex(EC:Lerp(j.Black,0.42))..'">'
+tags[9]='<font color="'..hex(EC:Lerp(j.Black,0.2))..'">'
+tags[10]='<font color="'..hex(j.White:Lerp(EC,0.15))..'">'
+tags[11]='<font color="'..hex(A:Lerp(j.White,0.85))..'">'
+local ig=z("ScreenGui",{Name="RSB_Intro",ResetOnSpawn=false,IgnoreGuiInset=true,ZIndexBehavior=dU.e2,DisplayOrder=1000,Parent=dY()})
+dU.ig=ig
+D.intro=true
+local ly=z("Frame",{Name="Intro",Size=US(1,1),BC=M(6,6,9),BT=1,ZIndex=200,Active=true,Parent=ig})
+tw(ly,0.35,{BackgroundTransparency=0.06})
+local fancy=not D.reduceMotion
+local fx=z("CanvasGroup",{Name="FX",Size=US(1,1),BT=1,GroupTransparency=1,ZIndex=201,Parent=ly})
+tw(fx,0.7,{GroupTransparency=0})
+local flash=z("Frame",{Name="Flash",Size=US(1,1),BC=j.White,BT=1,ZIndex=230,Parent=ly})
+local rs=mc(mf(scr.Y/27),9,13)
+local nR=mf(scr.Y/(rs*1.2))+2
+local nC=fancy and mc(mf(scr.X/(rs*1.3)),16,64) or 0
+local colW=(nC>0) and (scr.X/nC) or 1
+local rtag={
+'<font color="#FFFFFF">',
+'<font color="'..hex(A:Lerp(j.White,0.55))..'">',
+'<font color="'..hex(A)..'">',
+'<font color="'..hex(A:Lerp(j.Black,0.45))..'">',
+'<font color="'..hex(A:Lerp(j.Black,0.75))..'">',
+}
+local rain={}
+for c=1,nC do
+local cx=(c-0.5)*colW
+local lb=z("TextLabel",{
+Position=UO((c-1)*colW,0),Size=UO(colW,scr.Y),BT=1,Text="",RichText=true,Font=FONT_M,TextSize=rs,TC=j.White,
+TextXAlignment=dU.XC,TextYAlignment=Enum.TextYAlignment.Top,
+TextTransparency=(cx>px-12 and cx<px+pw+12) and 0.82 or 0.4,ZIndex=201,Parent=fx,
+})
+rain[c]={lb=lb,hp=-math.random()*nR*1.5,sp=5+math.random()*9,tl=6+math.random(0,10)}
+end
+local scan=z("Frame",{Name="Scan",Size=UO(scr.X,2),BC=A,BT=0.6,ZIndex=202,Parent=fx})
+z("UIGradient",{Transparency=NumberSequence.new({NK(0,1),NK(0.5,0),NK(1,1)}),Parent=scan})
+local brs={}
+local function bracket(x,y,sx,sy)
+local hb=z("Frame",{Position=UO(sx>0 and x or x-30,sy>0 and y or y-2),Size=UO(30,2),BC=A,Parent=fx})
+local vb=z("Frame",{Position=UO(sx>0 and x or x-2,sy>0 and y or y-30),Size=UO(2,30),BC=A,Parent=fx})
+brs[#brs+1]=hb
+brs[#brs+1]=vb
+end
+bracket(14,14,1,1)
+bracket(scr.X-14,14,-1,1)
+bracket(14,scr.Y-14,1,-1)
+bracket(scr.X-14,scr.Y-14,-1,-1)
+local function tel(x,y,ax,txt)
+return z("TextLabel",{
+Position=UO(x,y),Size=UO(scr.X*0.4,14),AP=V2(ax,0),BT=1,Text=txt,RichText=false,Font=FONT_M,TextSize=11,TC=j.Sub,
+TextXAlignment=(ax==0) and dU.XL or dU.XR,ZIndex=203,Parent=fx,
+})
+end
+tel(26,24,0,"RSB // SECURE BOOT")
+local telTR=tel(scr.X-26,24,1,"T+0.00s")
+tel(26,scr.Y-40,0,"BUILD "..cq)
+local telBR=tel(scr.X-26,scr.Y-40,1,"FPS 060")
+local skip=z("TextButton",{Size=US(1,1),BT=1,Text="",AutoButtonColor=false,ZIndex=240,Parent=ly})
+local pt=z("Frame",{Position=UO(px,py),Size=UO(pw+8,ph),BT=1,ZIndex=202,Parent=ly})
+local rows={}
+for r=1,ROWS do
+rows[r]=z("TextLabel",{
+Position=UO(0,(r-1)*rowH),Size=UO(pw+8,rowH),BT=1,Text="",RichText=true,
+Font=FONT_M,TextSize=ts,TC=j.White,TextXAlignment=dU.XL,
+TextYAlignment=Enum.TextYAlignment.Center,ZIndex=203,Parent=pt,
+})
+end
+local align=ls and dU.XL or dU.XC
+local block=z("Frame",{Position=UO(bx,by),Size=UO(bw,bh),BT=1,ZIndex=202,Parent=ly})
+local function mk(y,h,size,font)
+return z("TextLabel",{
+Position=UO(0,y),Size=UO(bw,h),BT=1,Text="",RichText=true,Font=font,TextSize=size,
+TC=j.White,TextXAlignment=align,TextYAlignment=Enum.TextYAlignment.Center,ZIndex=203,Parent=block,
+})
+end
+local l1=mk(0,tz*1.2,tz,Enum.Font.GothamBlack)
+local l2=mk(tz*1.25,sm*1.6,sm,FONT_M)
+local l3=mk(tz*1.25+sm*1.6+6,sm*1.6,sm,FONT_M)
+local l4=mk(tz*1.25+sm*3.2+12,sm*1.6,sm,FONT_M)
+l4.Position=UO(bw*0.18+bw*0.64+10,tz*1.25+sm*3.2+12)
+l4.Size=UO(bw*0.18-10,sm*1.6)
+l4.TextXAlignment=dU.XL
+local barW=bw*0.64
+local barY=tz*1.25+sm*3.2+12+(sm*1.6-6)/2
+local track=z("Frame",{Position=UO(bw*0.18,barY),Size=UO(barW,6),BC=j.Sub:Lerp(j.Black,0.8),ZIndex=203,Parent=block})
+C(track,3)
+stroke(track,A,0.7,1)
+local fill=z("Frame",{Size=UN(0,0,1,0),BC=A,ZIndex=204,Parent=track})
+C(fill,3)
+R(fill,A,EC,0)
+local spark=z("Frame",{AP=V2(0.5,0.5),Position=UN(0,0,0.5,0),Size=UO(14,14),BC=j.White,BT=0.35,ZIndex=205,Parent=track})
+C(spark,7)
+l2.Text='<font color="'..hex(j.Sub)..'">V'..cq..'  ·  NUMBER PORTRAIT ENGINE</font>'
+for _,l in {l2,l3,l4} do
+l.TextTransparency=1
+task.delay(0.35,function() if ly.Parent then tw(l,0.4,{TextTransparency=0}) end end)
+end
+local DEC=D.reduceMotion and 0.45 or 1.9
+local EXD=D.reduceMotion and 0.3 or 0.8
+local HOLD=DEC+(D.reduceMotion and 0.2 or 0.8)
+local shown,lr=0,os.clock()
+local ex,sk,fin=false,false,false
+local tEx=0
+skip.Activated:Connect(function() sk=true end)
+local TITLE="RSB HUB"
+local function ttl(t)
+local out={}
+for i=1,#TITLE do
+local ch=TITLE:sub(i,i)
+if ch==" " then
+out[#out+1]=" "
+else
+local c
+if t<0.3+i*0.13 and not ex then
+ch=tostring(math.random(0,9))
+c=A:Lerp(j.White,0.8)
+else
+c=A:Lerp(EC,0.5+0.5*math.sin(t*2.2-i*0.7)):Lerp(j.White,0.12)
+end
+out[#out+1]='<font color="'..hex(c)..'">'..ch..'</font>'
+end
+end
+return table.concat(out)
+end
+local function stat(t,now)
+shown=shown+(dU.tp-shown)*math.min(1,(now-lr)*6)
+lr=now
+local pct=mf(shown+0.5)
+local n=mf(pct/5)
+local cur=(mf(t*3)%2==0) and "_" or " "
+l3.Text='<font color="'..hex(EC)..'">&gt;</font> <font color="'..hex(j.Text)..'">'..dU.tl..'</font>'..cur
+local bp=mc(shown/100,0,1)
+fill.Size=UN(bp,0,1,0)
+spark.Position=UN(bp,0,0.5,0)
+spark.BackgroundTransparency=0.25+0.3*(0.5+0.5*math.sin(t*9))
+l4.Text='<font color="'..hex(j.Text)..'">'..string.format("%03d",pct)..'%</font>'
+end
+local fpsS=60
+local lastFx=os.clock()
+local telT=0
+local rev=false
+local function fxTick(t,now)
+local d2=mc(now-lastFx,0,0.2)
+lastFx=now
+if nC>0 then
+for c=1,nC do
+local d=rain[c]
+d.hp+=d2*d.sp
+if d.hp-d.tl>nR then
+d.hp=-math.random(0,10)
+d.sp=5+math.random()*9
+d.tl=6+math.random(0,10)
+end
+local head=mf(d.hp)
+local parts={}
+for r=1,nR do
+local dist=head-r
+local lvl
+if dist==0 then lvl=1
+elseif dist<0 or dist>=d.tl then lvl=nil
+elseif dist<=2 then lvl=2
+elseif dist<d.tl*0.4 then lvl=3
+elseif dist<d.tl*0.75 then lvl=4
+else lvl=5 end
+parts[r]=lvl and (rtag[lvl]..tostring(math.random(0,9))..'</font>') or " "
+end
+d.lb.Text=table.concat(parts,"\n")
+end
+end
+scan.Position=UO(0,((t*0.28)%1)*scr.Y)
+local pulse=0.2+0.3*(0.5+0.5*math.sin(t*3))
+for _,b in brs do b.BackgroundTransparency=pulse end
+telT+=d2
+if telT>=0.1 then
+telT=0
+telTR.Text=string.format("T+%.2fs",t)
+telBR.Text=string.format("FPS %03d",mf(fpsS+0.5))
+end
+end
+local fl,last={},{}
+local function render(t,now)
+local p=t/DEC
+if not rev and not ex and p>=1 then
+rev=true
+flash.BackgroundTransparency=0.8
+tw(flash,0.45,{BackgroundTransparency=1})
+end
+local ep=ex and (now-tEx)/EXD or 0
+if not ex and p>1 then
+for _=1,7 do
+fl[math.random(1,ROWS)*64+math.random(1,COLS)]=now+0.12
+end
+end
+for r=1,ROWS do
+local row=grid[r]
+local ps,open,cur={},false,-1
+for c=1,COLS do
+local g=row[c]
+local ch,lv=g.ch,g.lv
+if lv>0 then
+if not ex and p<g.st then
+if p<g.st-0.1 then
+ch,lv=" ",0
+else
+ch,lv=RAMP[math.random(1,10)],11
+end
+else
+if g.eye then
+lv=9+((math.sin(t*4+(c<COLS/2 and 0 or 1.2))>0.1) and 1 or 0)
+elseif lv<=6 then
+local w=math.sin(c*0.22-r*0.16-t*2.6)
+if w>0.82 then lv=math.min(6,lv+2) elseif w>0.6 then lv=math.min(6,lv+1) end
+else
+lv=mc(lv+((math.sin(t*4)>0) and 0 or-1),7,9)
+end
+if (fl[r*64+c] or 0)>now then ch=RAMP[math.random(1,10)] end
+if ex then
+local es=(1-r/ROWS)*0.6+g.h*0.15
+if ep>=es+0.15 then
+ch,lv=" ",0
+elseif ep>=es then
+ch,lv=RAMP[math.random(1,10)],11
+end
+end
+end
+end
+if lv~=cur then
+if open then ps[#ps+1]="</font>" open=false end
+if lv>0 then ps[#ps+1]=tags[lv] open=true end
+cur=lv
+end
+ps[#ps+1]=ch
+end
+if open then ps[#ps+1]="</font>" end
+local str=table.concat(ps)
+if str~=last[r] then
+last[r]=str
+rows[r].Text=str
+end
+end
+l1.Text=ttl(t)
+stat(t,now)
+fxTick(t,now)
+end
+local t0=os.clock()
+local ac=1
+local conn
+conn=dU.RS.RenderStepped:Connect(function(dt)
+-- [FIX] if the intro GUI gets destroyed from outside, never leave the hub hidden forever
+if not ly.Parent then
+conn:Disconnect()
+if not fin then
+fin=true
+dU.ig=nil
+D.intro=false
+if dU.boot then task.defer(function() aB(dU.boot) end) end
+end
+return
+end
+local now=os.clock()
+local t=now-t0
+ac+=dt
+fpsS+=(1/mx(dt,0.001)-fpsS)*0.08
+local step=((not ex) and t>DEC+0.25) and 0.08 or 0.033
+if ac<step then return end
+ac=0
+if fancy and not ex and math.random()<0.03 then
+pt.Position=UO(px+math.random(-3,3),py+math.random(-1,1))
+elseif pt.Position.X.Offset~=px then
+pt.Position=UO(px,py)
+end
+if not ex and ((dU.rd and shown>99.4 and t>=HOLD) or (sk and dU.rd) or t>60) then
+ex=true
+tEx=now
+for _,l in {l1,l2,l3,l4} do tw(l,0.45,{TextTransparency=1}) end
+tw(ly,EXD+0.2,{BackgroundTransparency=1})
+tw(fx,EXD,{GroupTransparency=1})
+flash.BackgroundTransparency=0.55
+tw(flash,0.5,{BackgroundTransparency=1})
+tw(track,0.45,{BackgroundTransparency=1})
+tw(fill,0.45,{BackgroundTransparency=1})
+tw(spark,0.45,{BackgroundTransparency=1})
+end
+render(t,now)
+if ex and not fin and now-tEx>=EXD+0.3 then
+fin=true
+conn:Disconnect()
+ig:Destroy()
+dU.ig=nil
+if not dU.rd then D.intro=false end
+aB(dU.boot)
+end
+end)
+Q(conn)
+end
+if O.intro~=false then dU.intro() end
+local bC
+do
+local function fO(de)
+local ok,res=pcall(function() return game:HttpGet(de) end)
+if ok and type(res)=="string" and #res>0 then return res end
+ok,res=pcall(function() return game:HttpGetAsync(de) end)
+if ok and type(res)=="string" and #res>0 then return res end
+local gD=(syn and syn.request) or http_request or request or (http and http.request)
+if gD then
+ok,res=pcall(gD,{Url=de,Method="GET"})
+if ok and type(res)=="table" and type(res.Body)=="string" and #res.Body>0 then return res.Body end
+end
+return nil
+end
+dU.P(8,"FETCHING ICON LIBRARY")
+local fc="https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"
+local c4=nil
+if O.icons~=false then
+local gb=false
+task.spawn(function()
+local f0=fO(fc)
+if f0 then
+local ok,lib=pcall(function()
+local fn=assert(loadstring(f0))
+return fn()
+end)
+if ok and type(lib)=="table" and type(lib.Image)=="function" then
+c4=lib
+pcall(function() lib.SetIconsType("solar") end)
+end
+end
+gb=true
+end)
+local t0=os.clock()
+while not gb and os.clock()-t0<6 do task.wait(0.05) end
+end
+dU.P(30,c4 and "ICON LIBRARY READY" or "ICONS OFFLINE - USING FALLBACK")
+local gr={
+home="🏠",user="👤",aim="🎯",esp="👁️",settings="⚙️",info="ℹ️",search="🔍",
+close="×",minus="–",scale="↔️",respawn="🔄",rejoin="🔁",power="🔌",
+success="✅",warning="⚠️",error="❌",up="🔼",down="🔽",fps="📈",ping="📶",
+speed="⚡",jump="⬆️",camera="📷",fly="✈️",pick="🧲",tilt="📐",panel="🪟",anim="🎬",tp="🚀",pin="📍",heart="❤️",kill="⚔️",
+walk="🚶",inf="♾️",clock="⏱️",stopwatch="⏲️",ruler="📏",radar="📡",team="👥",robot="🤖",wall="🧱",
+box="⬜",tracer="📐",chams="✨",tag="🏷️",colors="🎨",text="🔤",bell="🔔",wind="🌀",blur="🌫️",
+key="⌨️",play="▶️",sliders="🎚️",circle="⭕",button="🔘",code="🐞",lock="🔒",strength="💪",smooth="〰️",
+fov="🔭",part="🧍",origin="🏁",follow="🔗",tap="👆",bag="🎒",aoe="💥",shuffle="🔀",undo="↩️",save="💾",tools="🧰",spectate="🎥",
+}
+local gy={
+home="home-2,home-smile",user="user-rounded,user",aim="target",esp="eye,eye-scan",settings="settings,settings-minimalistic",
+info="info-circle",search="magnifer,magnifier",close="close-circle",minus="minus-circle",
+scale="maximize-square-minimalistic,full-screen",respawn="refresh",rejoin="restart",power="power",
+success="check-circle",warning="danger-triangle",error="close-circle",up="arrow-up",down="arrow-down",
+fps="chart-2",ping="wi-fi-router",speed="speedometer-max,speedometer-middle,bolt",jump="double-alt-arrow-up",
+camera="camera",fly="plain,plain-2,plain-3,lucide:plane,lucide:send,tabler:plane,material-symbols:flight",pick="user-check-rounded,user-check,lucide:user-search",tilt="refresh-circle,restart-circle,lucide:rotate-3d",panel="widget,widget-2,window-frame,lucide:layout-panel-top",anim="magic-stick-3,stars-minimalistic,star-shine,lucide:sparkles",tp="map-arrow-right,rocket-2",pin="map-point",heart="heart-pulse",kill="sword,skull",
+walk="walking,walking-round",inf="infinity",clock="clock-circle",stopwatch="stopwatch",ruler="ruler,ruler-angular",
+radar="radar-2,radar,scanner",team="users-group-rounded",robot="bot,ghost",wall="layers-minimalistic,layers",
+box="box-minimalistic,box",tracer="routing-2,routing",chams="magic-stick-3,magic-stick",tag="tag",
+colors="pallete-2,palette",text="text,text-field",bell="bell",wind="wind",blur="blur",key="keyboard",play="play-circle",
+sliders="tuning-2,tuning",circle="record-circle",button="cursor,cursor-square",code="code,code-square",lock="lock",
+strength="dumbbell-large-minimalistic,bolt",smooth="soundwave",fov="eye-scan,radar-2",part="accessibility,user-id",
+origin="flag",follow="link-round,link",tap="cursor-square,cursor",bag="bag-4,bag-3",aoe="bomb-minimalistic,fire",
+shuffle="shuffle",undo="undo-left,undo-left-round",save="diskette",tools="case-round-minimalistic,case-minimalistic",spectate="videocamera-record,videocamera",
+}
+local function c8(key)
+local list={}
+for b in (gy[key] or ""):gmatch("[^,]+") do
+if b:find(":",1,true) then
+table.insert(list,b)
+else
+for _,style in {"bold","linear","broken"} do table.insert(list,"solar:"..b.."-"..style) end
+end
+end
+return list
+end
+local aL={}
+local function dW(root,c)
+local function gC(d)
+if d:IsA("ImageLabel") or d:IsA("ImageButton") then d.ImageColor3=c
+elseif d:IsA("UIGradient") then d.Color=ColorSequence.new(Color3.new(1,1,1)) end
+end
+gC(root)
+for _,d in root:GetDescendants() do gC(d) end
+end
+local function fg(res)
+if typeof(res)=="Instance" then return res end
+if type(res)=="table" then
+for _,k in {"IconFrame","Frame","Instance","Image","Icon"} do
+if typeof(res[k])=="Instance" then return res[k] end
+end
+end
+return nil
+end
+local function er(root)
+local d3=false
+local function gz(d)
+if d:IsA("ImageLabel") or d:IsA("ImageButton") then
+d3=true
+return d.Image~=""
+end
+return false
+end
+if gz(root) then return true end
+for _,d in root:GetDescendants() do
+if gz(d) then return true end
+end
+return not d3
+end
+local function cm(name,size,L)
+local ok,res=pcall(c4.Image,{Icon=name,Colors={L,L},Size=UO(size,size)})
+if not ok then return nil end
+local root=fg(res)
+if not root then return nil end
+if not er(root) then root:Destroy() return nil end
+return root
+end
+function bC(G,key,size,L)
+size=size or 18
+L=L or j.Text
+local root
+if c4 and aL[key]~=false then
+if aL[key] then root=cm(aL[key],size,L) end
+if not root then
+for _,name in c8(key) do
+root=cm(name,size,L)
+if root then aL[key]=name break end
+end
+if not root then aL[key]=false end
+end
+end
+local ed=root~=nil
+if ed then
+root.Size=UO(size,size)
+root.BackgroundTransparency=1
+root.AnchorPoint=V2(0.5,0.5)
+root.Position=US(0.5,0.5)
+root.Parent=G
+dW(root,L)
+else
+root=z("TextLabel",{
+Size=UO(size,size),AP=V2(0.5,0.5),Position=US(0.5,0.5),
+BT=1,Text=gr[key] or "•",TextSize=mx(size-3,8),TC=L,Font=N,Parent=G,
+})
+end
+local sc=z("UIScale",{Parent=root})
+return {
+Root=root,Scale=sc,
+SetColor=function(c) if ed then dW(root,c) else root.TextColor3=c end end,
+}
+end
+end
+local function fV(G,size,L)
+local d=z("Frame",{
+Size=UO(size,size),AP=V2(0.5,0.5),Position=US(0.5,0.5),
+Rotation=45,BC=L or j.White,Parent=G,
+})
+C(d,mx(2,size//4))
+return d
+end
+local function dc(G,radius,dz)
+local dA=fV(G,dz or 14,j.White)
+dA.Visible=false
+local img=z("ImageLabel",{
+Name="Logo",Size=US(1,1),BT=1,Image="",
+ScaleType=Enum.ScaleType.Fit,Parent=G,
+})
+C(img,radius or 10)
+task.spawn(function()
+local function gS(de)
+local ok=false
+img.Image=de
+pcall(function()
+ContentProvider:PreloadAsync({img},function(_,status)
+ok=(status==Enum.AssetFetchStatus.Success)
+end)
+end)
+return ok
+end
+if bo then img.Image=bo return end
+for _,id in fd do
+for _,gg in {"rbxassetid://%s","rbxthumb://type=Asset&id=%s&w=150&h=150"} do
+local de=string.format(gg,id)
+if gS(de) then bo=de dU.lg=true return end
+end
+end
+img.Visible=false
+dA.Visible=true
+G.BackgroundTransparency=0
+dU.lg=true
+end)
+return img
+end
+local function fQ(G,aQ,L)
+local root=z("Frame",{
+Size=UO(16,16),AP=V2(0.5,0.5),Position=aQ,BT=1,Parent=G,
+})
+for _,s in {-1,1} do
+local bar=z("Frame",{
+Size=UO(9,2),AP=V2(0.5,0.5),Position=UN(0.5,s*3,0.5,0),
+Rotation=-s*45,BC=L or j.Sub,Parent=root,
+})
+C(bar,1)
+end
+return {Root=root}
+end
+local function ag()
+local c=player.Character
+return c and c:FindFirstChildOfClass("Humanoid")
+end
+local function aJ()
+local c=player.Character
+return c and c:FindFirstChild("HumanoidRootPart")
+end
+local bz=dY()
+-- [FIX] "RSB_Intro" removed from this list: it was destroying the intro GUI right after it appeared,
+-- which stopped the loading sequence and left the whole hub hidden.
+for _,gJ in {da,CoreGui,bz} do
+pcall(function()
+for _,n in {"AuroraGlassHub","RSB_Hub","RSB_Aim","RSB_Overlay","RSB_TP"} do
+local o=gJ:FindFirstChild(n)
+if o then o:Destroy() end
+end
+end)
+end
+local ek=z("ScreenGui",{
+Name="RSB_Hub",ResetOnSpawn=false,IgnoreGuiInset=true,
+ZIndexBehavior=dU.e2,DisplayOrder=100,Parent=bz,
+})
+local aE={
+Montserrat="Montserrat",Gotham="GothamSSm",["Builder Sans"]="BuilderSans",
+Nunito="Nunito",Ubuntu="Ubuntu",Roboto="Roboto",
+}
+local ba=aE[O.font] and O.font or "Montserrat"
+local dh,fontRoots={},{}
+local function fJ(eU)
+local key=ba..eU.Value
+local f=dh[key]
+if not f then
+f=Font.new("rbxasset://fonts/families/"..aE[ba]..".json",eU,Enum.FontStyle.Normal)
+dh[key]=f
+end
+return f
+end
+local function cI(d)
+if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+pcall(function()
+local ff=d.FontFace
+if not ff.Family:find("RobotoMono",1,true) then d.FontFace=fJ(ff.Weight) end
+end)
+end
+end
+local function co(g)
+table.insert(fontRoots,g)
+for _,d in g:GetDescendants() do cI(d) end
+Q(g.DescendantAdded:Connect(cI))
+end
+local function fT(name)
+if not aE[name] then return end
+ba=name
+for _,g in fontRoots do
+for _,d in g:GetDescendants() do cI(d) end
+end
+end
+co(ek)
+dU.P(40,"BUILDING INTERFACE")
+local am=z("Frame",{
+Name="Window",AP=V2(0.5,0.5),Position=US(0.5,0.5),
+Size=UO(aW.X,aW.Y),BT=1,Parent=ek,
+})
+local bI=z("UIScale",{Parent=am})
+for i=1,3 do
+local e1=i*7
+local s=z("Frame",{
+Name="Shadow"..i,Position=UO(-e1,-e1+12),
+Size=UN(1,e1*2,1,e1*2),BC=j.Black,
+BT=0.55+i*0.12,Parent=am,
+})
+C(s,22+e1)
+end
+local bG=z("CanvasGroup",{
+Name="Body",Size=US(1,1),BT=1,ClipsDescendants=true,Parent=am,
+})
+C(bG,22)
+local bg=z("Frame",{
+Name="Bg",Size=US(1,1),BC=j.White,
+BT=0.02,Parent=bG,
+})
+R(bg,M(44,44,56),M(13,13,18),65)
+local fh=z("Frame",{Size=US(1,1),BC=j.White,Parent=bg})
+z("UIGradient",{
+Transparency=NumberSequence.new({NK(0,0.9),NK(0.45,0.97),NK(1,1)}),
+Rotation=35,Parent=fh,
+})
+for _,o in ipairs({
+{240,UO(-80,-110),0.94},
+{300,UN(1,-170,1,-150),0.95},
+}) do
+local f8=z("Frame",{Size=UO(o[1],o[1]),Position=o[2],BT=o[3],Parent=bG})
+C(f8,o[1]//2)
+J(function(c) f8.BackgroundColor3=c end)
+dU.TS:Create(f8,TweenInfo.new(6+o[1]/60,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true),
+{Position=o[2]+UO(60,40),BackgroundTransparency=o[3]-0.03}):Play()
+end
+local f6=z("Frame",{Name="Glow",Size=US(1,1),BT=1,Parent=am})
+C(f6,22)
+stroke(f6,j.White,0.82,1)
+local F,Confirm,Unload,bR
+local bS,bk
+local UI,Live,Bound={},{},{}
+local ab=1
+local function bl()
+local ok,i=pcall(function() return GuiService:GetGuiInset() end)
+return (ok and i and i.Y>0) and i.Y or 40
+end
+local function eo()
+local vp=ck().ViewportSize
+return vp.X<vp.Y
+end
+local function cC()
+if D.portrait then
+return D.maximized and V2(430,660) or V2(360,560)
+end
+return D.maximized and fe or aW
+end
+local function dT()
+local vp=ck().ViewportSize
+local size=cC()
+local gd=vp.Y-bl()-12
+local gR=math.min(vp.X*0.94/size.X,gd*0.96/size.Y)
+return mc(gR,0.3,1.6)*D.userScale
+end
+local function ap(fI)
+local portrait=eo()
+if portrait~=D.portrait then
+D.portrait=portrait
+if dU.responsive then dU.responsive(portrait) end
+end
+local size=cC()
+local target=UO(size.X,D.minimized and 56 or size.Y)
+ab=dT()
+if bk and not D.dockMoved then bk.Position=UN(0.5,0,0,bl()+8) end
+if not D.dragged then am.Position=UN(0.5,0,0.5,bl()/2) end
+if bS then bS.Scale=mc(ab,0.7,1) end
+if not D.open then am.Size=target return end
+if fI then
+tw(am,0.35,{Size=target})
+tw(bI,0.3,{Scale=ab})
+else
+am.Size=target
+bI.Scale=ab
+end
+end
+Q(ek:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() ap(true) end))
+local function Button3D(G,o)
+local aG=o.Variant or "glass"
+local radius=o.Radius or 12
+local root=z("Frame",{
+Name=o.Name or "Button3D",Size=o.Size or UN(1,0,0,46),Position=o.Position or UN(),
+AP=o.AnchorPoint or Vector2.zero,BT=1,LayoutOrder=o.LayoutOrder or 0,Parent=G,
+})
+local cc=z("Frame",{Size=UN(1,24,1,24),Position=UO(-12,-12),BC=j.Accent,BT=1,Parent=root})
+C(cc,radius+12)
+local dO=z("Frame",{Size=UN(1,0,1,-4),Position=UO(0,5),BC=j.Black,BT=0.6,Parent=root})
+C(dO,radius)
+local bj=z("Frame",{Size=UN(1,0,1,-4),Position=UO(0,4),BC=j.Base,Parent=root})
+C(bj,radius)
+local face=z("Frame",{Size=UN(1,0,1,-4),BC=j.Face,Parent=root})
+C(face,radius)
+R(face,j.White,M(168,168,178),90)
+local gE=stroke(face,j.White,0.75,1)
+local gk=stroke(face,j.Accent,1,2)
+local fX=z("Frame",{Size=UN(1,-6,0.5,-2),Position=UO(3,2),BC=j.White,Parent=face})
+C(fX,mx(radius-3,4))
+z("UIGradient",{
+Transparency=NumberSequence.new({NK(0,0.82),NK(1,1)}),
+Rotation=90,Parent=fX,
+})
+local dM=(aG=="primary") and j.Dark or j.Text
+local aK=z("Frame",{Name="Content",Size=US(1,1),BT=1,Parent=face})
+z("UIListLayout",{
+FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Center,
+VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UD(0,7),SortOrder=dU.e1,Parent=aK,
+})
+if o.IconKey then
+local es=z("Frame",{Size=UO(o.IconSize or 18,o.IconSize or 18),BT=1,LayoutOrder=1,Parent=aK})
+bC(es,o.IconKey,o.IconSize or 18,dM)
+end
+local cG=P(aK,o.Text or "",o.TextSize or 15,dM,N,dU.XC)
+cG.AutomaticSize=Enum.AutomaticSize.X
+cG.Size=UN(0,0,1,0)
+cG.LayoutOrder=2
+local ad=false
+local function dj() return aG=="danger" and j.Bad or j.Accent end
+local function dP()
+if aG=="primary" then return j.Accent
+elseif aG=="danger" then return j.Bad end
+return ad and j.Accent:Lerp(j.Face,0.55) or j.Face
+end
+local function fM()
+if aG=="primary" then return j.Accent:Lerp(j.White,0.28)
+elseif aG=="danger" then return j.Bad:Lerp(j.White,0.22) end
+return j.Face:Lerp(j.Accent,0.4)
+end
+local function fq()
+face.BackgroundColor3=dP()
+if aG=="primary" then bj.BackgroundColor3=j.Accent:Lerp(j.Black,0.6)
+elseif aG=="danger" then bj.BackgroundColor3=j.Bad:Lerp(j.Black,0.6)
+else bj.BackgroundColor3=ad and j.Accent:Lerp(j.Black,0.7) or j.Base end
+cc.BackgroundColor3=dj()
+gk.Color=dj()
+end
+J(fq)
+local a9=z("TextButton",{Size=US(1,1),BT=1,Text="",AutoButtonColor=false,ZIndex=5,Parent=root})
+local function down()
+tw(face,0.05,{Position=UO(0,3),BackgroundColor3=fM()})
+tw(dO,0.05,{Position=UO(0,4),BackgroundTransparency=0.8})
+tw(cc,0.06,{BackgroundTransparency=0.88})
+tw(gk,0.06,{Transparency=0.1})
+end
+local function up()
+tw(face,0.35,{Position=UO(0,0)},dU.EB)
+tw(face,0.4,{BackgroundColor3=dP()},dU.e5)
+tw(dO,0.2,{Position=UO(0,5),BackgroundTransparency=0.6})
+tw(cc,0.6,{BackgroundTransparency=1},dU.e5)
+tw(gk,0.5,{Transparency=1},dU.e5)
+end
+a9.MouseButton1Down:Connect(down)
+a9.MouseButton1Up:Connect(up)
+a9.MouseLeave:Connect(function() up() tw(gE,0.15,{Transparency=0.75}) end)
+a9.MouseEnter:Connect(function() tw(gE,0.15,{Transparency=0.5}) end)
+a9.Activated:Connect(function() aB(o.Callback) end)
+return {
+Root=root,Button=a9,
+SetText=function(t) cG.Text=t end,
+SetActive=function(v) ad=v fq() end,
+}
+end
+local function fL(G)
+local canvas=z("CanvasGroup",{Size=US(1,1),BT=1,Visible=false,GroupTransparency=1,Parent=G})
+local scroll=z("ScrollingFrame",{
+Size=US(1,1),BT=1,ScrollBarThickness=3,
+AutomaticCanvasSize=dU.e3,CanvasSize=UN(),ScrollingDirection=Enum.ScrollingDirection.Y,Parent=canvas,
+})
+J(function(c) scroll.ScrollBarImageColor3=c end)
+z("UIListLayout",{Padding=UD(0,8),SortOrder=dU.e1,Parent=scroll})
+z("UIPadding",{PaddingBottom=UD(0,12),PaddingRight=UD(0,8),PaddingTop=UD(0,2),Parent=scroll})
+local fy=0
+return {canvas=canvas,scroll=scroll,realScroll=scroll,rows={},nextOrder=function() fy+=1 return fy end}
+end
+local function e3(page,dR,name,bM)
+local f=aj(page.scroll,UN(1,0,0,dR),nil,14,bM or 0.5)
+f.LayoutOrder=page.nextOrder()
+local bj=(bM or 0.5)*0.4
+f.MouseEnter:Connect(function() tw(f,0.15,{BackgroundTransparency=mx(bj-0.1,0)}) end)
+f.MouseLeave:Connect(function() tw(f,0.25,{BackgroundTransparency=bj}) end)
+table.insert(page.rows,{frame=f,name=(name or ""):lower(),title=name})
+return f
+end
+local function eh(r,key)
+local h=r.Size.Y.Offset
+local y=h>=70 and 4 or mf((h-30)/2)
+local eJ=z("Frame",{
+Size=UO(30,30),Position=UO(10,y),BC=j.Accent,
+BT=0.7,Parent=r,
+})
+C(eJ,9)
+local g=bC(eJ,key,17,j.Accent)
+J(function(c) eJ.BackgroundColor3=c g.SetColor(c) end)
+return 50
+end
+local function bx(page,h,text,aS,cS,aH)
+local r=e3(page,h,text.." "..(aS or ""))
+page.rows[#page.rows].title=text
+local ik=dU.LI[text] or aH
+local x=ik and eh(r,ik) or 14
+local b6=P(r,text,15,j.Text,N)
+b6.Position=UO(x,aS and 8 or 0)
+b6.Size=UN(cS or 0.6,-x,0,aS and 20 or h)
+if aS then
+local d=P(r,aS,13,j.Sub,bN)
+d.Position=UO(x,28)
+d.Size=UN(cS or 0.6,-x,0,16)
+end
+return r
+end
+local function H(page,cZ)
+local f=z("Frame",{Size=UN(1,0,0,24),BT=1,LayoutOrder=page.nextOrder(),Parent=page.scroll})
+local bar=z("Frame",{Size=UO(3,12),Position=UN(0,4,0.5,0),AP=V2(0,0.5),Parent=f})
+C(bar,2)
+J(function(c) bar.BackgroundColor3=c end)
+local l=P(f,cZ:upper(),13,j.Text,N)
+l.Position=UO(14,0)
+l.Size=UN(1,-14,1,0)
+table.insert(page.rows,{frame=f,name="",header=true})
+end
+local function cO(page,fr)
+local r=aj(page.scroll,UN(1,0,0,0),nil,14,0.55)
+r.AutomaticSize=dU.e3
+r.LayoutOrder=page.nextOrder()
+z("UIPadding",{PaddingTop=UD(0,12),PaddingBottom=UD(0,12),PaddingLeft=UD(0,14),PaddingRight=UD(0,14),Parent=r})
+z("TextLabel",{
+BT=1,Size=UN(1,0,0,0),AutomaticSize=dU.e3,Text=fr,TextSize=14,
+TC=j.Sub,Font=bN,TextWrapped=true,RichText=true,TextXAlignment=dU.XL,
+TextYAlignment=Enum.TextYAlignment.Top,Parent=r,
+})
+table.insert(page.rows,{frame=r,name=fr:lower(),info=true})
+end
+local function V(page,c6,dR)
+local bA={}
+for _,d in c6 do table.insert(bA,d.Text) end
+local r=e3(page,dR or 62,table.concat(bA," "))
+page.rows[#page.rows].btns=bA
+local cd=z("Frame",{Name="Buttons",Size=US(1,1),BT=1,Parent=r})
+z("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UD(0,10),HorizontalAlignment=Enum.HorizontalAlignment.Center,VerticalAlignment=Enum.VerticalAlignment.Center,SortOrder=dU.e1,Parent=cd})
+z("UIPadding",{PaddingLeft=UD(0,10),PaddingRight=UD(0,10),Parent=cd})
+local n,out=#c6,{}
+for i,d in c6 do
+d.Size=UN(1/n,-(10*(n-1))/n,0,46)
+d.LayoutOrder=i
+out[i]=Button3D(cd,d)
+end
+return out
+end
+local function a1(page,text,fR,L,aH)
+local r=bx(page,46,text,nil,0.5,aH)
+local cB=P(r,fR or "—",14,j.Text,et,dU.XR)
+cB.AnchorPoint=V2(1,0.5)
+cB.Position=UN(1,-38,0.5,0)
+cB.Size=UN(0.5,0,1,0)
+local cc=z("Frame",{Size=UO(20,20),Position=UN(1,-14,0.5,0),AP=V2(1,0.5),BT=0.8,Parent=r})
+C(cc,10)
+local gA=z("Frame",{Size=UO(10,10),Position=US(0.5,0.5),AP=V2(0.5,0.5),Parent=cc})
+C(gA,5)
+local function dH(c) gA.BackgroundColor3=c cc.BackgroundColor3=c end
+dH(L or j.Sub)
+return {Set=function(t,c) cB.Text=t dH(c or j.Sub) end}
+end
+local function Toggle(page,text,aa,S,aS,bE)
+local r=bx(page,aS and 58 or 52,text,aS,0.68,bE and bE.icon)
+local TW,TH,KS=58,32,26
+local b1=z("Frame",{
+Size=UO(TW+4,TH+4),AP=V2(1,0.5),Position=UN(1,-12,0.5,0),
+BC=j.White,Parent=r,
+})
+C(b1,(TH+4)//2)
+z("UIGradient",{Color=ColorSequence.new(M(10,10,14),M(120,120,136)),Rotation=90,Parent=b1})
+local bd=z("Frame",{Size=UO(TW,TH),AP=V2(0.5,0.5),Position=US(0.5,0.5),BC=M(22,22,28),Parent=b1})
+C(bd,TH//2)
+local bF=z("Frame",{Size=US(1,1),BC=j.Accent,BT=1,Parent=bd})
+C(bF,TH//2)
+R(bF,M(255,255,255),M(170,170,170),90)
+local bP=z("Frame",{Size=UO(KS,KS),Position=UO(3,3),BT=1,Parent=bd})
+local fN=z("Frame",{Size=US(1,1),Position=UO(0,4),BC=j.Black,BT=0.55,Parent=bP})
+C(fN,KS//2)
+local b0=z("Frame",{Size=US(1,1),BC=j.White,Parent=bP})
+C(b0,KS//2)
+R(b0,j.White,M(205,205,216),90)
+local fj=stroke(b0,j.Accent,1,2)
+local aY=aa and true or false
+local function ge(s) return s and (TW-KS-3) or 3 end
+local function a7()
+tw(bF,0.25,{BackgroundTransparency=aY and 0 or 1})
+tw(bP,0.3,{Position=UO(ge(aY),3)},dU.EB)
+end
+J(function(c) bF.BackgroundColor3=c fj.Color=c end)
+bF.BackgroundTransparency=aY and 0 or 1
+bP.Position=UO(ge(aY),3)
+local a9=z("TextButton",{Size=US(1,1),BT=1,Text="",ZIndex=4,Parent=r})
+a9.Activated:Connect(function()
+aY=not aY
+a7()
+aB(S,aY)
+end)
+local cR={}
+function cR.Set(v,dG)
+aY=v and true or false
+a7()
+if not dG then aB(S,aY) end
+end
+function cR.Get() return aY end
+return cR
+end
+local function ah(page,text,min,max,aa,S,bE)
+bE=bE or {}
+aa=mc(aa,min,max)
+local step,dec=bE.step or 1,bE.decimals or 0
+local cT=page.realScroll or page.scroll
+local r=e3(page,74,text)
+local ik=dU.LI[text] or bE.icon
+local lx=ik and eh(r,ik) or 14
+local b6=P(r,text,15,j.Text,N)
+b6.Position=UO(lx,8)
+b6.Size=UN(0.6,-lx,0,20)
+local bm=P(r,"",15,j.Accent,N,dU.XR)
+bm.AnchorPoint=V2(1,0)
+bm.Position=UN(1,-14,0,8)
+bm.Size=UN(0.4,0,0,20)
+J(function(c) bm.TextColor3=c end)
+local b1=z("Frame",{Size=UN(1,-40,0,14),Position=UN(0,20,0,47),BC=j.White,Parent=r})
+C(b1,7)
+z("UIGradient",{Color=ColorSequence.new(M(10,10,14),M(120,120,136)),Rotation=90,Parent=b1})
+local bd=z("Frame",{Size=UN(1,-4,1,-4),Position=UO(2,2),BC=M(22,22,28),Parent=b1})
+C(bd,5)
+local bF=z("Frame",{Size=US(0,1),BC=j.Accent,Parent=bd})
+C(bF,5)
+R(bF,j.White,M(165,165,165),90)
+local KS=26
+local bP=z("Frame",{Size=UO(KS,KS),AP=V2(0.5,0.5),Position=US(0,0.5),BT=1,ZIndex=3,Parent=bd})
+local b0=z("Frame",{Size=US(1,1),BC=j.White,Parent=bP})
+C(b0,KS//2)
+R(b0,j.White,M(205,205,216),90)
+local fj=stroke(b0,j.Accent,1,2)
+J(function(c) bF.BackgroundColor3=c fj.Color=c end)
+local function gg(v)
+local s=dec>0 and string.format("%."..dec.."f",v) or tostring(mf(v+0.5))
+return s..(bE.suffix or "")
+end
+local fE=aa
+local function a7(v)
+local a=(v-min)/(max-min)
+bF.Size=US(a,1)
+bP.Position=US(a,0.5)
+bm.Text=gg(v)
+end
+local function dr(v,gP)
+v=mc(mf(v/step+0.5)*step,min,max)
+fE=v
+a7(v)
+if gP then aB(S,v) end
+end
+a7(aa)
+local a9=z("Frame",{Position=UN(0,6,0,32),Size=UN(1,-12,0,42),BT=1,Active=true,Parent=r})
+local at,dragInput=false,nil
+local function fu(x)
+local a=mc((x-bd.AbsolutePosition.X)/mx(bd.AbsoluteSize.X,1),0,1)
+dr(min+(max-min)*a,true)
+end
+a9.InputBegan:Connect(function(input)
+if input.UserInputType==dU.M1 or input.UserInputType==dU.TH then
+at,dragInput=true,input
+cT.ScrollingEnabled=false
+fu(input.Position.X)
+end
+end)
+Q(dU.IS.InputChanged:Connect(function(input)
+if at and (input.UserInputType==dU.MM or (input.UserInputType==dU.TH and input==dragInput)) then
+fu(input.Position.X)
+end
+end))
+Q(dU.IS.InputEnded:Connect(function(input)
+if at and (input.UserInputType==dU.M1 or (input.UserInputType==dU.TH and input==dragInput)) then
+at,dragInput=false,nil
+cT.ScrollingEnabled=true
+end
+end))
+local cR={}
+function cR.Set(v,dG) dr(v,not dG) end
+function cR.Get() return fE end
+return cR
+end
+local function dE(page,text,aV,aa,S)
+local n=#aV
+local r=e3(page,46,text)
+r.ClipsDescendants=true
+local b6=P(r,text,15,j.Text,N)
+local ik=dU.LI[text]
+local x=ik and eh(r,ik) or 14
+b6.Position=UO(x,0)
+b6.Size=UN(0.5,-x,0,46)
+local cB=P(r,aa,14,j.Accent,N,dU.XR)
+cB.AnchorPoint=V2(1,0)
+cB.Position=UN(1,-40,0,0)
+cB.Size=UN(0.5,0,0,46)
+J(function(c) cB.TextColor3=c end)
+local gG=fQ(r,UN(1,-22,0,23),j.Sub)
+local gK=z("TextButton",{Size=UN(1,0,0,46),BT=1,Text="",ZIndex=4,Parent=r})
+local bJ,selected,isOpen={},aa,false
+local function style()
+for i,b in bJ do b.TextColor3=(aV[i]==selected) and j.Accent or j.Text end
+end
+local function aT(v)
+isOpen=v
+tw(r,0.3,{Size=UN(1,0,0,v and (46+n*42+8) or 46)})
+tw(gG.Root,0.3,{Rotation=v and 180 or 0})
+end
+for i,dv in aV do
+local b=z("TextButton",{
+Position=UN(0,8,0,50+(i-1)*42),Size=UN(1,-16,0,38),BC=j.Face,
+BT=0.6,Text=dv,TextSize=14,Font=N,TC=j.Text,
+AutoButtonColor=false,Parent=r,
+})
+C(b,10)
+b.Activated:Connect(function()
+selected=dv cB.Text=dv style() aT(false)
+aB(S,dv)
+end)
+bJ[i]=b
+end
+style()
+gK.Activated:Connect(function() aT(not isOpen) end)
+end
+local function U(page,text,aV,aa,S)
+local n=#aV
+local r=e3(page,78,text)
+local b6=P(r,text,15,j.Text,N)
+local ik=dU.LI[text]
+local x=ik and eh(r,ik) or 14
+b6.Position=UO(x,8)
+b6.Size=UN(1,-x-14,0,20)
+local ez=z("Frame",{Position=UN(0,12,0,38),Size=UN(1,-24,0,32),BC=j.Base,BT=0.35,Parent=r})
+C(ez,10)
+stroke(ez,j.White,0.9,1)
+local bV=z("Frame",{Size=UN(1/n,-4,1,-4),Position=UN(0,2,0,2),BC=j.Accent,Parent=ez})
+C(bV,8)
+R(bV,j.White,M(196,196,206),90)
+J(function(c) bV.BackgroundColor3=c end)
+local gj=table.find(aV,aa) or 1
+local bJ={}
+local function a7()
+tw(bV,0.28,{Position=UN((gj-1)/n,2,0,2)},dU.EB)
+for i,b in bJ do b.TextColor3=(i==gj) and j.Dark or j.Sub end
+end
+for i,dv in aV do
+local b=z("TextButton",{
+Position=UN((i-1)/n,0,0,0),Size=UN(1/n,0,1,0),BT=1,Text=dv,
+TextSize=13,Font=N,TC=j.Sub,ZIndex=2,Parent=ez,
+})
+b.Activated:Connect(function() gj=i a7() aB(S,dv) end)
+bJ[i]=b
+end
+a7()
+return {Set=function(v) gj=table.find(aV,v) or gj a7() end}
+end
+local function dg(page,text,d4,aa,S,aS,aH)
+local r=bx(page,aS and 58 or 54,text,aS,0.45,aH)
+local box=z("TextBox",{
+AP=V2(1,0.5),Position=UN(1,-12,0.5,0),Size=UO(150,36),
+BC=j.Base,BT=0.3,Text=aa or "",PlaceholderText=d4,
+PlaceholderColor3=j.Sub,TC=j.Text,Font=et,TextSize=14,ClearTextOnFocus=false,Parent=r,
+})
+C(box,10)
+local st=stroke(box,j.White,0.88,1)
+box.Focused:Connect(function() tw(st,0.15,{Color=j.Accent,Transparency=0.2}) end)
+box.FocusLost:Connect(function(eC)
+tw(st,0.15,{Color=j.White,Transparency=0.88})
+aB(S,box.Text,eC,box)
+end)
+return box
+end
+local header=z("Frame",{Name="Header",Size=UN(1,0,0,56),BT=1,Active=true,Parent=bG})
+z("Frame",{Size=UN(1,-24,0,1),Position=UN(0,12,1,-1),BC=j.White,BT=0.9,Parent=header})
+local eE=z("Frame",{Size=UO(44,44),Position=UO(14,6),BC=j.White,Parent=header})
+C(eE,11)
+local fp=R(eE,j.Accent,j.Accent,45)
+J(function(c) fp.Color=ColorSequence.new(c:Lerp(j.White,0.3),c:Lerp(j.Black,0.35)) end)
+eE.BackgroundTransparency=1
+dc(eE,12,16)
+local bU=P(header,dZ,19,j.Text,N)
+bU.Position=UO(70,9)
+bU.Size=UO(120,20)
+local bT=P(header,"v"..cq,13,j.Sub,bN)
+bT.Position=UO(70,29)
+bT.Size=UO(190,16)
+local function dI(key,eu,gQ,S)
+local b=z("TextButton",{
+Size=UO(34,34),AP=V2(1,0.5),Position=UN(1,-eu,0.5,-1),
+BC=j.Face,BT=0.45,Text="",AutoButtonColor=false,Parent=header,
+})
+C(b,17)
+stroke(b,j.White,0.85,1)
+local g=bC(b,key,16,gQ or j.Sub)
+b.MouseEnter:Connect(function() tw(b,0.12,{BackgroundTransparency=0.1}) tw(g.Scale,0.15,{Scale=1.15},dU.EB) end)
+b.MouseLeave:Connect(function() tw(b,0.15,{BackgroundTransparency=0.45}) tw(g.Scale,0.15,{Scale=1}) end)
+b.MouseButton1Down:Connect(function() tw(g.Scale,0.06,{Scale=0.8}) end)
+b.MouseButton1Up:Connect(function() tw(g.Scale,0.25,{Scale=1},dU.EB) end)
+b.Activated:Connect(function() aB(S) end)
+return b
+end
+local bV=aj(header,UO(130,36),UN(1,-138,0,10),18,0.5)
+bV.AnchorPoint=V2(1,0)
+local d2=z("ImageLabel",{Size=UO(28,28),Position=UO(4,4),BC=j.Face,Parent=bV})
+C(d2,14)
+task.spawn(function()
+local ok,img=pcall(function()
+return Players:GetUserThumbnailAsync(player.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100)
+end)
+if ok and d2.Parent then d2.Image=img end
+end)
+local b7=P(bV,player.DisplayName,12,j.Text,N)
+b7.Position=UO(38,0)
+b7.Size=UN(1,-44,1,0)
+do
+local at,c2,startPos
+header.InputBegan:Connect(function(input)
+if input.UserInputType==dU.M1 or input.UserInputType==dU.TH then
+at,c2,startPos=true,input.Position,am.Position
+input.Changed:Connect(function()
+if input.UserInputState==Enum.UserInputState.End then at=false end
+end)
+end
+end)
+Q(dU.IS.InputChanged:Connect(function(input)
+if at and (input.UserInputType==dU.MM or input.UserInputType==dU.TH) then
+local d=input.Position-c2
+local vp=ck().ViewportSize
+local ox=mc(startPos.X.Offset+d.X,-vp.X/2+80,vp.X/2-80)
+local oy=mc(startPos.Y.Offset+d.Y,-vp.Y/2+60,vp.Y/2-48)
+D.dragged=true
+am.Position=UN(startPos.X.Scale,ox,startPos.Y.Scale,oy)
+end
+end))
+end
+local main=z("Frame",{Name="Main",Position=UO(0,56),Size=UN(1,0,1,-56),BT=1,Parent=bG})
+local ee=aj(main,UN(0,138,1,-18),UO(10,8),16,0.55)
+local dk=z("ScrollingFrame",{
+Position=UO(4,4),Size=UN(1,-8,1,-8),BT=1,
+ScrollBarThickness=2,CanvasSize=UN(),AutomaticCanvasSize=dU.e3,ScrollingDirection=Enum.ScrollingDirection.Y,Parent=ee,
+})
+local aK=z("Frame",{Position=UO(156,8),Size=UN(1,-166,1,-18),BT=1,Parent=main})
+local cb=aj(aK,UN(1,0,0,38),nil,12,0.5)
+local eA=z("Frame",{Size=UO(34,38),BT=1,Parent=cb})
+bC(eA,"search",16,j.Sub)
+local a5=z("TextBox",{
+Position=UO(34,0),Size=UN(1,-70,1,0),BT=1,Text="",
+PlaceholderText="Search all features…",PlaceholderColor3=j.Sub,TC=j.Text,Font=et,TextSize=14,
+TextXAlignment=dU.XL,ClearTextOnFocus=false,Parent=cb,
+})
+local cJ=z("TextButton",{AP=V2(1,0.5),Position=UN(1,-6,0.5,0),Size=UO(28,28),BT=1,Text="",AutoButtonColor=false,Visible=false,Parent=cb})
+bC(cJ,"close",14,j.Sub)
+cJ.Activated:Connect(function() a5.Text="" end)
+local d6=z("Frame",{Position=UO(0,46),Size=UN(1,0,1,-46),BT=1,ClipsDescendants=true,Parent=aK})
+local aO={}
+local function d8(page,q)
+q=q:lower()
+for _,e in page.rows do
+if e.header then e.frame.Visible=(q=="")
+else e.frame.Visible=(q=="" or e.name:find(q,1,true)~=nil) end
+end
+end
+a5:GetPropertyChangedSignal("Text"):Connect(function()
+cJ.Visible=#a5.Text>0
+if D.runSearch then D.runSearch(a5.Text) end
+end)
+local bH=z("Frame",{
+Name="Notifications",AP=V2(1,0),Position=UN(1,-16,0,bl()+6),
+Size=UO(270,400),BT=1,Parent=ek,
+})
+z("UIListLayout",{Padding=UD(0,8),SortOrder=dU.e1,HorizontalAlignment=Enum.HorizontalAlignment.Right,Parent=bH})
+bS=z("UIScale",{Parent=bH})
+local cg,toastOrder={},0
+F=function(cZ,gT,ex,gw)
+if not D.notifications and not gw then return end
+ex=ex or "info"
+local gh=({info=j.Accent,success=j.Good,warn=j.Warn,error=j.Bad})[ex] or j.Accent
+local aH=({info="info",success="success",warn="warning",error="error"})[ex] or "info"
+toastOrder-= 1
+local dQ=z("Frame",{Size=UO(270,62),BT=1,LayoutOrder=toastOrder,Parent=bH})
+local as=z("CanvasGroup",{
+Size=US(1,1),Position=UO(300,0),BT=1,
+GroupTransparency=1,Parent=dQ,
+})
+C(as,16)
+stroke(as,j.White,0.86,1)
+local gU=z("Frame",{Size=US(1,1),BC=M(30,30,38),BT=0.05,Parent=as})
+R(gU,M(255,255,255),M(190,190,200),90)
+local ic=z("Frame",{Size=UO(34,34),Position=UO(12,14),BC=gh,BT=0.8,Parent=as})
+C(ic,17)
+bC(ic,aH,18,gh)
+local t1=P(as,cZ,15,j.Text,N)
+t1.Position=UO(56,9)
+t1.Size=UN(1,-66,0,20)
+local t2=P(as,gT,13,j.Sub,bN)
+t2.Position=UO(56,30)
+t2.Size=UN(1,-66,0,18)
+local bar=z("Frame",{AP=V2(0,1),Position=US(0,1),Size=UN(1,0,0,3),BC=gh,Parent=as})
+local click=z("TextButton",{Size=US(1,1),BT=1,Text="",ZIndex=5,Parent=as})
+table.insert(cg,dQ)
+if #cg>4 then
+local eV=table.remove(cg,1)
+if eV then eV:Destroy() end
+end
+tw(as,0.4,{Position=UO(0,0),GroupTransparency=0},dU.EB)
+dU.TS:Create(bar,TweenInfo.new(D.notifDuration,Enum.EasingStyle.Linear),{Size=UN(0,0,0,3)}):Play()
+local dead=false
+local function em()
+if dead then return end
+dead=true
+local i=table.find(cg,dQ)
+if i then table.remove(cg,i) end
+local t=tw(as,0.3,{Position=UO(300,0),GroupTransparency=1},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+t.Completed:Once(function() dQ:Destroy() end)
+end
+click.Activated:Connect(em)
+task.delay(D.notifDuration,function() if dQ.Parent then em() end end)
+end
+Confirm=function(cZ,fS,d7,eZ,danger)
+local bZ=z("Frame",{Name="Overlay",Size=US(1,1),BC=j.Black,BT=1,Active=true,ZIndex=50,Parent=bG})
+local as=aj(bZ,UO(310,164),US(0.5,0.5),18,0.1)
+as.AnchorPoint=V2(0.5,0.5)
+local sc=z("UIScale",{Scale=0.88,Parent=as})
+local t1=P(as,cZ,16,j.Text,N)
+t1.Position=UO(18,14)
+t1.Size=UN(1,-36,0,22)
+local t2=P(as,fS,13,j.Sub,bN)
+t2.TextWrapped=true
+t2.TextYAlignment=Enum.TextYAlignment.Top
+t2.Position=UO(18,42)
+t2.Size=UN(1,-36,0,54)
+local function close()
+tw(bZ,0.2,{BackgroundTransparency=1})
+tw(sc,0.2,{Scale=0.9})
+task.delay(0.22,function() bZ:Destroy() end)
+end
+Button3D(as,{Text="Cancel",Position=UO(14,104),Size=UN(0.5,-20,0,46),Callback=close})
+Button3D(as,{
+Text=d7 or "Confirm",Variant=danger and "danger" or "primary",
+Position=UN(0.5,6,0,104),Size=UN(0.5,-20,0,46),
+Callback=function() close() aB(eZ) end,
+})
+tw(bZ,0.25,{BackgroundTransparency=0.45})
+tw(sc,0.35,{Scale=1},dU.EB)
+end
+local fv={infJump=false}
+local bi={WalkSpeed=nil,JumpPower=nil}
+local al={
+FOV=(ck() and ck().FieldOfView) or 70,Gravity=Workspace.Gravity,
+}
+do
+local h=ag()
+al.Walk=h and h.WalkSpeed or 16
+al.Jump=h and h.JumpPower or 50
+end
+local function aq()
+local hum=ag()
+if not hum then return end
+if bi.WalkSpeed then hum.WalkSpeed=bi.WalkSpeed end
+if bi.JumpPower then hum.UseJumpPower=true hum.JumpPower=bi.JumpPower end
+end
+local Fly={
+enabled=false,speed=60,mode="Camera",accel=8,tilt=true,keys=true,boost=false,
+up=false,down=false,kUp=false,kDown=false,kBoost=false,vel=Vector3.zero,
+}
+if type(O.fly)=="table" then
+for _,k in {"speed","mode","accel","tilt","keys"} do
+if type(O.fly[k])==type(Fly[k]) then Fly[k]=O.fly[k] end
+end
+end
+Fly.speed=mc(Fly.speed,10,300)
+Fly.accel=mc(Fly.accel,2,20)
+if Fly.mode~="Level" then Fly.mode="Camera" end
+Fly.refresh=function() end
+Fly.showPanel=function() end
+Fly.save=function()
+O.fly={speed=Fly.speed,mode=Fly.mode,accel=Fly.accel,tilt=Fly.tilt,keys=Fly.keys}
+W()
+end
+
+-- [v4.9.1] PRO FLIGHT ANIMATION (procedural, R15 + R6) ---------------------------------------
+-- The default Animate script / Animator would overwrite our joint poses every frame, so while flying
+-- we pause it, stop its tracks and drive the Motor6D joints ourselves.
+local FlyAnim={enabled=O.flyAnim~=false,style=(O.flyStyle=="Wings" or O.flyStyle=="Ninja") and O.flyStyle or "Superman",
+active=false,frozen=false,w=0,target=0,bobV=0,t0=0,joints=nil,trails=nil,lastVel=Vector3.zero,
+P={f=0,b=0,s=0,u=0,d=0,v=0,boost=0,ac=0,c=0}}
+do
+local FA_ALIAS={["Left Shoulder"]="LeftShoulder",["Right Shoulder"]="RightShoulder",["Left Hip"]="LeftHip",["Right Hip"]="RightHip",RootJoint="Waist"}
+local FA_KEYS={Waist=true,Neck=true,LeftShoulder=true,RightShoulder=true,LeftElbow=true,RightElbow=true,LeftHip=true,RightHip=true,LeftKnee=true,RightKnee=true,LeftAnkle=true,RightAnkle=true}
+local function faCollect(char)
+local list={}
+for _,m in char:GetDescendants() do
+if m:IsA("Motor6D") then
+local key=FA_ALIAS[m.Name] or m.Name
+if FA_KEYS[key] and not list[key] then
+local rc=m.C0-m.C0.Position
+list[key]={m=m,rc=rc,inv=rc:Inverse()}
+end
+end
+end
+return list
+end
+local function faStopTracks(char)
+local hum=char and char:FindFirstChildOfClass("Humanoid")
+if not hum then return end
+local an=hum:FindFirstChildOfClass("Animator")
+local ok,list=pcall(function() return (an or hum):GetPlayingAnimationTracks() end)
+if ok and list then
+for _,tr in list do pcall(function() tr:Stop(0) end) end
+end
+end
+local function faFreeze(char)
+if FlyAnim.frozen then return end
+FlyAnim.frozen=true
+local an=char:FindFirstChild("Animate")
+if an and (an:IsA("LocalScript") or an:IsA("Script")) then
+FlyAnim.animScript=an
+FlyAnim.animWas=an.Disabled
+an.Disabled=true
+end
+faStopTracks(char)
+end
+local function faThaw()
+if not FlyAnim.frozen then return end
+FlyAnim.frozen=false
+local an=FlyAnim.animScript
+FlyAnim.animScript=nil
+if an and an.Parent and FlyAnim.animWas==false then
+pcall(function() an.Disabled=false end)
+end
+end
+local function faTrails(root)
+local out={}
+for _,sd in {-1,1} do
+local a0=z("Attachment",{Name="RSBTrailA",Position=Vector3.new(2.1*sd,1.1,0.5),Parent=root})
+local a1=z("Attachment",{Name="RSBTrailB",Position=Vector3.new(2.1*sd,-1.1,0.5),Parent=root})
+local tr=z("Trail",{
+Name="RSBWingTrail",Attachment0=a0,Attachment1=a1,Lifetime=0.45,MinLength=0.05,FaceCamera=true,
+LightEmission=0.8,Enabled=false,
+Color=ColorSequence.new(j.Accent:Lerp(j.White,0.4),j.Accent),
+Transparency=NumberSequence.new({NK(0,0.3),NK(1,1)}),
+WidthScale=NumberSequence.new({NK(0,1),NK(1,0)}),Parent=root,
+})
+out[#out+1]=a0 out[#out+1]=a1 out[#out+1]=tr
+end
+return out
+end
+local function faSolve(P,t,st)
+local hv=mc(1-(P.f+P.b+P.u+P.d),0,1)
+local tot=hv+P.f+P.b+P.u+P.d
+local function m5(h,f,b,u,d) return (h*hv+f*P.f+b*P.b+u*P.u+d*P.d)/tot end
+local bob=math.sin(t*2.2)
+local bob2=math.sin(t*2.2+1.3)
+local fl=t*(8+P.v*8)
+local amp=0.05+P.v*0.12
+local bst=P.boost
+local raise=m5(0.28+bob*0.07,2.9,-0.45,2.45,-0.2)
+local spread=m5(0.6+bob*0.05,0.16-0.1*bst,0.38,0.3,0.32)
+local elbow=m5(0.55+bob2*0.08,0.1,0.7,0.15,0.8)
+local hipL=m5(0.22+bob*0.09,-0.06+math.sin(fl)*amp,0.55,-0.08,0.5)
+local hipR=m5(0.12+math.sin(t*2.2+1)*0.09,-0.06+math.sin(fl+math.pi)*amp,0.55,-0.08,0.5)
+local kneeL=m5(0.3+0.1*math.sin(t*2.2+0.5),0.1+0.18*(0.5+0.5*math.sin(fl+0.8)),0.5,0.1,0.9)
+local kneeR=m5(0.25+0.1*math.sin(t*2.2+1.5),0.1+0.18*(0.5+0.5*math.sin(fl+0.8+math.pi)),0.5,0.1,0.9)
+local ankle=m5(-0.2,-0.6,-0.1,-0.5,0)
+local look=m5(0.04*bob,0.7,-0.15,0.25,-0.2)
+local yaw=math.sin(t*0.8)*0.06*hv
+local arch=m5(0,0.2,-0.1,0.12,-0.05)+bst*0.06
+if st=="Wings" then
+local flap=math.sin(t*(3.2+P.v*5))
+raise=m5(0.05,-0.3,0.2,0.1,0)
+spread=1.15+flap*(0.28+0.12*P.v)
+elbow=0.12+(1-flap)*0.1
+hipL=m5(0.1+bob*0.05,-0.04,0.3,-0.06,0.3)
+hipR=hipL
+kneeL=m5(0.15,0.08,0.3,0.06,0.5)
+kneeR=kneeL
+look=m5(0.04*bob,0.45,-0.1,0.2,-0.15)
+arch=m5(0,0.12,-0.05,0.1,0)
+elseif st=="Ninja" then
+raise=m5(-0.25,-1.0,-0.2,-0.7,-0.5)
+spread=m5(0.15,0.1,0.2,0.1,0.2)
+elbow=m5(0.2,0.05,0.3,0.05,0.3)
+hipL=m5(0.08,-0.1,0.3,-0.12,0.3)
+hipR=hipL
+kneeL=m5(0.1,0.05,0.3,0.05,0.5)
+kneeR=kneeL
+look=m5(0.04*bob,0.85,-0.1,0.3,-0.1)
+arch=m5(0,0.28,-0.05,0.18,0)+bst*0.08
+end
+-- anticipation crouch at take-off
+local c=P.c
+if c>0 then
+raise=raise*(1-c)-0.4*c
+spread=spread*(1-c)+0.3*c
+elbow=elbow*(1-c)+0.5*c
+hipL=hipL*(1-c)+0.95*c
+hipR=hipR*(1-c)+0.95*c
+kneeL=kneeL*(1-c)+1.3*c
+kneeR=kneeR*(1-c)+1.3*c
+look=look*(1-c)+0.1*c
+arch=arch*(1-c)-0.25*c
+end
+-- secondary motion: limbs lag behind when accelerating
+raise=raise-P.ac*0.3
+kneeL+=math.abs(P.ac)*0.15
+kneeR+=math.abs(P.ac)*0.15
+local raiseL=raise+P.s*0.45
+local raiseR=raise-P.s*0.45
+local roll=-P.s*0.28
+local out={}
+out.LeftShoulder=CFrame.Angles(raiseL,0,0)*CFrame.Angles(0,0,-spread)
+out.RightShoulder=CFrame.Angles(raiseR,0,0)*CFrame.Angles(0,0,spread)
+out.LeftElbow=CFrame.Angles(elbow,0,0)
+out.RightElbow=CFrame.Angles(elbow,0,0)
+out.LeftHip=CFrame.Angles(hipL,0,0)*CFrame.Angles(0,0,-0.07)
+out.RightHip=CFrame.Angles(hipR,0,0)*CFrame.Angles(0,0,0.07)
+out.LeftKnee=CFrame.Angles(-kneeL,0,0)
+out.RightKnee=CFrame.Angles(-kneeR,0,0)
+out.LeftAnkle=CFrame.Angles(ankle,0,0)
+out.RightAnkle=CFrame.Angles(ankle,0,0)
+out.Neck=CFrame.Angles(look,yaw,0)
+out.Waist=CFrame.Angles(arch,0,roll)
+return out
+end
+FlyAnim.start=function()
+if not FlyAnim.enabled then return end
+local char=player.Character
+local root=char and char:FindFirstChild("HumanoidRootPart")
+if not root then return end
+if FlyAnim.trails then for _,o in FlyAnim.trails do pcall(function() o:Destroy() end) end FlyAnim.trails=nil end
+FlyAnim.joints=faCollect(char)
+FlyAnim.trails=faTrails(root)
+faFreeze(char)
+if not FlyAnim.active or FlyAnim.target==0 then
+FlyAnim.t0=os.clock()
+FlyAnim.lastVel=Vector3.zero
+end
+FlyAnim.target=1
+FlyAnim.active=true
+end
+FlyAnim.stop=function()
+FlyAnim.target=0
+FlyAnim.bobV=0
+end
+local function faRelease()
+FlyAnim.active=false
+FlyAnim.w=0
+FlyAnim.joints=nil
+faThaw()
+if FlyAnim.trails then for _,o in FlyAnim.trails do pcall(function() o:Destroy() end) end FlyAnim.trails=nil end
+for k in FlyAnim.P do FlyAnim.P[k]=0 end
+end
+FlyAnim.release=faRelease
+local function faStep(dt)
+local FA=FlyAnim
+if not FA.active then return end
+local char=player.Character
+local root=aJ()
+if not root or not char or not FA.joints then faRelease() return end
+dt=mc(dt,0.001,0.1)
+if FA.frozen then faStopTracks(char) end
+FA.w=FA.w+(FA.target-FA.w)*(1-math.exp(-7*dt))
+if FA.target==0 and FA.w<0.01 then faRelease() return end
+local P=FA.P
+local cam=ck()
+local tf,tbk,ts,tu,td,tspd,tb,tac=0,0,0,0,0,0,0,0
+if cam and Fly.enabled then
+local look=cam.CFrame.LookVector
+local flat=Vector3.new(look.X,0,look.Z)
+flat=(flat.Magnitude>0.01) and flat.Unit or Vector3.new(0,0,-1)
+local right=flat:Cross(Vector3.yAxis)
+local ref=mx(Fly.speed,1)
+local vel=Fly.vel
+local fN=mc(vel:Dot(flat)/ref,-1,1)
+if not Fly.tilt then fN=fN*0.3 end
+local sN=mc(vel:Dot(right)/ref,-1,1)
+local uN=mc(vel.Y/ref,-1,1)
+tf=mc((fN-0.08)/0.5,0,1)
+tbk=mc((-fN-0.08)/0.5,0,1)
+tu=mc((uN-0.1)/0.5,0,1)
+td=mc((-uN-0.1)/0.5,0,1)
+ts=sN
+tspd=mc(vel.Magnitude/ref,0,1)
+tb=mc((vel.Magnitude/ref-1)/0.8,0,1)
+tac=mc(((vel-FA.lastVel)/dt):Dot(flat)/(ref*6),-1,1)
+FA.lastVel=vel
+end
+local k=1-math.exp(-5*dt)
+P.f+=(tf-P.f)*k
+P.b+=(tbk-P.b)*k
+P.u+=(tu-P.u)*k
+P.d+=(td-P.d)*k
+P.s+=(ts-P.s)*k
+P.v+=(tspd-P.v)*k
+P.boost+=(tb-P.boost)*k
+P.ac+=(tac-P.ac)*(1-math.exp(-8*dt))
+local t=os.clock()
+P.c=mx(0,1-(t-FA.t0)/0.45)
+P.c=P.c*P.c
+local pose=faSolve(P,t,FA.style)
+local w=FA.w
+local hv=mc(1-(P.f+P.b+P.u+P.d),0,1)
+FA.bobV=math.sin(t*2.2)*1.4*hv*w
+for key,jt in FA.joints do
+local m=jt.m
+local rb=pose[key]
+if rb and m.Parent then
+m.Transform=CFrame.identity:Lerp(jt.inv*rb*jt.rc,w)
+end
+end
+if FA.trails then
+local on=P.v>0.4 and w>0.5
+for _,o in FA.trails do
+if o:IsA("Trail") then o.Enabled=on end
+end
+end
+end
+Q(dU.RS.RenderStepped:Connect(faStep))
+Q(RunService.Stepped:Connect(function(_,dt) if FlyAnim.active and FlyAnim.frozen then faStopTracks(player.Character) end end))
+Q({Disconnect=function() pcall(faThaw) end})
+end
+-- -------------------------------------------------------------------------------------------
+local function cz()
+Fly.enabled=false
+pcall(FlyAnim.stop)
+Fly.vel=Vector3.zero
+if Fly.conn then Fly.conn:Disconnect() Fly.conn=nil end
+if Fly.lv then Fly.lv:Destroy() Fly.lv=nil end
+if Fly.ao then Fly.ao:Destroy() Fly.ao=nil end
+if Fly.att then Fly.att:Destroy() Fly.att=nil end
+pcall(Fly.refresh)
+end
+local function fa()
+local root,hum=aJ(),ag()
+if not (root and hum) then return false end
+cz()
+Fly.enabled=true
+pcall(FlyAnim.start)
+Fly.att=z("Attachment",{Name="RSBFlyAtt",Parent=root})
+Fly.lv=z("LinearVelocity",{
+Attachment0=Fly.att,MaxForce=math.huge,RelativeTo=Enum.ActuatorRelativeTo.World,
+VelocityConstraintMode=Enum.VelocityConstraintMode.Vector,VectorVelocity=Vector3.zero,Parent=root,
+})
+Fly.ao=z("AlignOrientation",{
+Mode=Enum.OrientationAlignmentMode.OneAttachment,Attachment0=Fly.att,MaxTorque=math.huge,
+Responsiveness=25,Parent=root,
+})
+pcall(function() hum:ChangeState(Enum.HumanoidStateType.Freefall) end)
+Fly.conn=dU.RS.RenderStepped:Connect(function(dt)
+if not (Fly.lv and Fly.ao and root.Parent) or hum.Health<=0 then
+cz()
+if UI.fly then UI.fly.Set(false,true) end
+return
+end
+local cam=ck()
+if not cam then return end
+local look=cam.CFrame.LookVector
+local flat=Vector3.new(look.X,0,look.Z)
+flat=(flat.Magnitude>0.01) and flat.Unit or Vector3.new(0,0,-1)
+local right=flat:Cross(Vector3.yAxis)
+local m=hum.MoveDirection
+local f,r=m:Dot(flat),m:Dot(right)
+local dir=(Fly.mode=="Camera" and look or flat)*f+right*r
+local v=((Fly.up or Fly.kUp) and 1 or 0)-((Fly.down or Fly.kDown) and 1 or 0)
+dir+=Vector3.new(0,v,0)
+if dir.Magnitude>1 then dir=dir.Unit end
+local top=Fly.speed*((Fly.boost or Fly.kBoost) and 1.8 or 1)
+Fly.vel=Fly.vel:Lerp(dir*top,1-math.exp(-Fly.accel*dt))
+Fly.lv.VectorVelocity=Fly.vel+Vector3.new(0,FlyAnim.bobV or 0,0)
+local ref=mx(top,1)
+local pitch,roll=0,0
+if Fly.tilt then
+pitch=math.rad(FlyAnim.enabled and 66 or 38)*mc(Fly.vel:Dot(flat)/ref,-1,1)
+roll=math.rad(FlyAnim.enabled and 26 or 18)*mc(Fly.vel:Dot(right)/ref,-1,1)
+end
+Fly.ao.CFrame=CFrame.lookAt(Vector3.zero,flat)*CFrame.Angles(-pitch,0,-roll)
+end)
+return true
+end
+Fly.set=function(v)
+if v then
+if not fa() then
+F("Fly","No character","warn")
+end
+else
+cz()
+end
+if UI.fly then UI.fly.Set(Fly.enabled,true) end
+Fly.refresh()
+end
+Q(dU.IS.InputBegan:Connect(function(input,af)
+if af or not Fly.keys then return end
+local k=input.KeyCode
+if k==Enum.KeyCode.F then Fly.set(not Fly.enabled)
+elseif k==Enum.KeyCode.E or k==Enum.KeyCode.Space then Fly.kUp=true
+elseif k==Enum.KeyCode.Q or k==Enum.KeyCode.LeftControl then Fly.kDown=true
+elseif k==Enum.KeyCode.LeftShift then Fly.kBoost=true end
+end))
+Q(dU.IS.InputEnded:Connect(function(input)
+local k=input.KeyCode
+if k==Enum.KeyCode.E or k==Enum.KeyCode.Space then Fly.kUp=false
+elseif k==Enum.KeyCode.Q or k==Enum.KeyCode.LeftControl then Fly.kDown=false
+elseif k==Enum.KeyCode.LeftShift then Fly.kBoost=false end
+end))
+Q(dU.IS.JumpRequest:Connect(function()
+if fv.infJump then
+local hum=ag()
+if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+end
+end))
+local function cE(en)
+local hum=en:WaitForChild("Humanoid",10)
+if not hum then return end
+task.wait(0.15)
+aq()
+cz()
+if UI.fly then UI.fly.Set(false,true) end
+end
+if player.Character then task.spawn(cE,player.Character) end
+Q(player.CharacterAdded:Connect(cE))
+local B,A,ct,bb,av,ac,aA,an,bn,bt,ay,aC,RENDER_NAME=(function()
+local B,A,ct,bb,av,ac,aA,an,bn,bt,ay,aC,RENDER_NAME
+local Camera=Workspace.CurrentCamera
+Q(Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function() Camera=Workspace.CurrentCamera end))
+local e4=dU.IS.TouchEnabled and not dU.IS.MouseEnabled
+RENDER_NAME="RSB_Aim_Step"
+pcall(function() dU.RS:UnbindFromRenderStep(RENDER_NAME) end)
+B={
+Enabled=false,
+Mode=e4 and "Toggle" or "Hold",
+StartOn=false,
+FOV=160,MaxDistance=300,AimPart="Smart",Priority="Smart",
+TeamCheck=true,WallCheck=true,IgnoreForceField=true,
+IncludeNPCs=true,AllHumanoids=true,TargetTag="AimAssistTarget",
+Sticky=true,StickyFOVMultiplier=1.35,SwitchMargin=0.7,
+Strength=0.6,Magnetism=0.6,Smoothing=12,MaxTurnRate=300,Deadzone=0.75,EngageTime=0.1,
+Prediction=false,ProjectileSpeed=450,PredictionScale=1,
+ShowFOV=true,ShowMarker=true,ShowInfo=true,Debug=false,
+ShowButton=false,ButtonScale=1,AutoFade=true,
+Stability=0.7,YieldInput=true,IgnoreDead=true,
+ESPCorners=true,ESPSkeleton=true,ESPHeadDot=true,ESPArrows=true,ESPHealthText=true,ESPTool=true,
+ESP=false,ESPHighlight=true,ESPNames=true,ESPHealth=true,ESPDistance=true,
+ESPTeamColors=true,ESPShowTeammates=true,ESPMaxDistance=1000,ESPNPCs=true,ESPSelf=false,
+ESPBoxes=true,ESPTracers=false,ESPVisible=true,ESPTracerFrom="Bottom",
+}
+if type(O.aim)=="table" then
+for k,v in O.aim do
+if B[k]~=nil and type(B[k])==type(v) then B[k]=v end
+end
+end
+-- [v4.9] AIM assist + its floating button always start OFF on every launch (turn them on from the Aim tab)
+B.Enabled,B.StartOn,B.ShowButton=false,false,false
+function ac()
+if not writefile then return end
+O.aim=table.clone(B)
+W()
+end
+local eB=Enum.UserInputType.MouseButton2
+local e6=Enum.KeyCode.ButtonL2
+local ey=Enum.KeyCode.F6
+local dm=0.1
+ct={
+SOFT={Strength=0.35,Magnetism=0.3,Smoothing=8,MaxTurnRate=160,FOV=130,Deadzone=1.5},
+BALANCED={Strength=0.6,Magnetism=0.6,Smoothing=12,MaxTurnRate=300,FOV=160,Deadzone=0.75},
+STRONG={Strength=0.85,Magnetism=0.9,Smoothing=18,MaxTurnRate=560,FOV=220,Deadzone=0.4},
+ULTRA={Strength=1,Magnetism=1.2,Smoothing=30,MaxTurnRate=1100,FOV=280,Deadzone=0.15},
+}
+bb={
+Toggle="Tap the AIM button to turn assist on / off.",
+Hold="Assist works while you hold AIM (RMB / L2).",
+Always="Always on. Tap AIM to disable.",
+OnTouch="Assist works while a finger is on the screen.",
+}
+A={
+holding=false,toggled=(B.Mode=="Toggle" and B.StartOn),
+target=nil,lockedAt=0,lastScan=0,rate=0,yield=0,seenAt=0,
+}
+local ar,worldTouchCount={},0
+function bn()
+if not B.Enabled then return false end
+local b9=B.Mode
+if b9=="Always" then return true
+elseif b9=="Toggle" then return A.toggled
+elseif b9=="OnTouch" then return worldTouchCount>0 end
+return A.holding
+end
+function av(key)
+if Bound[key] then Bound[key].Set(B[key],true) end
+end
+ay=z("ScreenGui",{
+Name="RSB_Overlay",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=98,
+ZIndexBehavior=dU.e2,Parent=bz,
+})
+co(ay)
+local br=z("Frame",{
+Name="FOV",AP=V2(0.5,0.5),BT=1,
+Size=UO(B.FOV*2,B.FOV*2),Visible=false,Parent=ay,
+})
+z("UICorner",{CornerRadius=UD(1,0),Parent=br})
+local a2=stroke(br,j.Sub,0.5,1.5)
+local marker=z("Frame",{
+Name="Marker",AP=V2(0.5,0.5),BT=1,
+Size=UO(34,34),Visible=false,ZIndex=5,Parent=ay,
+})
+z("UICorner",{CornerRadius=UD(1,0),Parent=marker})
+stroke(marker,j.Bad,0.05,2)
+local e2=z("Frame",{
+AP=V2(0.5,0.5),Position=US(0.5,0.5),Size=UO(4,4),
+BC=j.Bad,ZIndex=6,Parent=marker,
+})
+z("UICorner",{CornerRadius=UD(1,0),Parent=e2})
+for i=0,3 do
+local a=math.rad(i*90)
+local t=z("Frame",{
+AP=V2(0.5,0.5),Position=UN(0.5,math.sin(a)*25,0.5,-math.cos(a)*25),
+Size=(i%2==0) and UO(2,8) or UO(8,2),
+BC=j.Bad,ZIndex=6,Parent=marker,
+})
+C(t,1)
+end
+local dK=z("Frame",{
+Name="Chip",AP=V2(0.5,0),Position=UN(0.5,0,1,8),Size=UO(140,34),
+BC=j.Dark,BT=0.2,ZIndex=6,Parent=marker,
+})
+C(dK,8)
+stroke(dK,j.Bad,0.55,1)
+local fl=z("TextLabel",{
+BT=1,Position=UO(8,3),Size=UN(1,-16,0,16),Text="",
+TC=j.Text,Font=FONT_M,TextSize=11,TextTruncate=Enum.TextTruncate.AtEnd,
+TextXAlignment=dU.XL,ZIndex=7,Parent=dK,
+})
+local d9=z("Frame",{Position=UN(0,8,1,-10),Size=UN(1,-16,0,4),BC=j.Track,ZIndex=7,Parent=dK})
+C(d9,2)
+local hpFill=z("Frame",{Size=US(1,1),BC=j.Good,ZIndex=8,Parent=d9})
+C(hpFill,2)
+local cM=z("TextLabel",{
+AP=V2(0,1),Position=UN(0,12,1,-12),Size=UO(420,34),
+BC=j.Dark,BT=0.3,Text="",TC=j.Accent,Font=FONT_M,
+TextSize=11,TextWrapped=true,Visible=false,ZIndex=30,Parent=ay,
+})
+C(cM,8)
+local db={
+Head={"Head"},
+Torso={"UpperTorso","Torso","HumanoidRootPart"},
+Closest={"Head","UpperTorso","Torso","LowerTorso","HumanoidRootPart"},
+Smart={"Head","UpperTorso","Torso","LowerTorso","HumanoidRootPart"},
+}
+local a6=RaycastParams.new()
+a6.FilterType=dU.e4
+a6.IgnoreWater=true
+a6.RespectCanCollide=true
+local function bv(origin,target,aD)
+local dl=target-origin
+for _=1,3 do
+a6.FilterDescendantsInstances=aD
+local a9=Workspace:Raycast(origin,dl,a6)
+if not a9 then return true end
+local aU=a9.Instance
+if aU.Transparency>=0.9 then
+aD[#aD+1]=aU
+else
+return false
+end
+end
+return false
+end
+local du,VIS_GRACE=0.07,0.14
+local dX=setmetatable({},{__mode="k"})
+local function cj(origin,part,model)
+local bw=os.clock()
+local c=dX[model]
+if c and c.part==part and bw-c.t<du then return c.vis end
+local aD={model}
+local en=player.Character
+if en then aD[2]=en end
+local aQ=part.Position
+local vis=bv(origin,aQ,aD)
+if not vis then
+local cf,sz=part.CFrame,part.Size
+local r,u=cf.RightVector*sz.X*0.42,cf.UpVector*sz.Y*0.42
+vis=bv(origin,aQ+u,aD) or bv(origin,aQ+r,aD)
+or bv(origin,aQ-r,aD) or bv(origin,aQ-u,aD)
+end
+if not c then c={} dX[model]=c end
+c.t,c.part=bw,part
+if vis then c.seen=bw end
+c.vis=vis or (c.seen~=nil and bw-c.seen<VIS_GRACE)
+return c.vis
+end
+local function dC(p)
+local e5=player.Team
+return e5~=nil and p.Team==e5
+end
+local aZ={seen=0,dead=0,ff=0,off=0,fov=0,dist=0,wall=0}
+local function dS(model,a3,origin,fov,ae,gf)
+if not model or not model.Parent then return nil end
+aZ.seen+=1
+local hum=model:FindFirstChildOfClass("Humanoid")
+if not hum then return nil end
+if B.IgnoreDead and (hum.Health<=0 or hum:GetState()==Enum.HumanoidStateType.Dead) then aZ.dead+=1 return nil end
+if B.IgnoreForceField and model:FindFirstChildOfClass("ForceField") then aZ.ff+=1 return nil end
+local root=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+if root and (root.Position-origin).Magnitude>B.MaxDistance+8 then aZ.dist+=1 return nil end
+local cp=B.AimPart
+local bA=db[cp] or db.Smart
+local gt=cp=="Closest" or cp=="Smart"
+local gv=cp=="Smart"
+local aw,bestPx,bestScore=nil,math.huge,math.huge
+local cL,preferScore=nil,nil
+for _,name in ipairs(bA) do
+local part=model:FindFirstChild(name)
+if part and part:IsA("BasePart") then
+local vp,onScreen=Camera:WorldToViewportPoint(part.Position)
+if onScreen then
+local px=(V2(vp.X,vp.Y)-a3).Magnitude
+local sc=px
+if gv and name=="Head" then
+sc+=((part.Position-origin).Magnitude<((ae and ae.Name=="Head") and 140 or 115)) and-14 or 20
+end
+if sc<bestScore then aw,bestPx,bestScore=part,px,sc end
+if part==ae then cL,preferScore=px,sc end
+end
+if not gt then break end
+end
+end
+if aw and cL and ae~=aw and preferScore<=bestScore+22 then
+aw,bestPx=ae,cL
+end
+if not aw then aZ.off+=1 return nil end
+if bestPx>fov and not (A.forced and A.forced.Character==model) then aZ.fov+=1 return nil end
+local dist=(aw.Position-origin).Magnitude
+if dist>B.MaxDistance then aZ.dist+=1 return nil end
+if not gf and B.WallCheck and not cj(origin,aw,model) then aZ.wall+=1 return nil end
+local score
+local pr=B.Priority
+if pr=="Distance" then score=dist
+elseif pr=="Health" then score=hum.Health
+elseif pr=="Crosshair" then score=bestPx
+else
+local hp=hum.MaxHealth>0 and mc(hum.Health/hum.MaxHealth,0,1) or 1
+score=bestPx+dist*0.1+hp*12
+end
+return {model=model,player=nil,hum=hum,part=aw,px=bestPx,dist=dist,score=score,vel=nil}
+end
+local b8,cy,humDirty={},{},true
+local function b4(d)
+if d:IsA("Humanoid") then
+local m=d.Parent
+if m and m:IsA("Model") then b8[m]=d humDirty=true end
+end
+end
+for _,d in ipairs(Workspace:GetDescendants()) do b4(d) end
+Q(Workspace.DescendantAdded:Connect(b4))
+Q(Workspace.DescendantRemoving:Connect(function(d)
+if d:IsA("Humanoid") then
+for m,h in pairs(b8) do
+if h==d then b8[m]=nil humDirty=true break end
+end
+end
+end))
+local function a8()
+if humDirty then
+humDirty=false
+table.clear(cy)
+for m in pairs(b8) do
+if m.Parent then cy[#cy+1]=m else b8[m]=nil end
+end
+end
+return cy
+end
+local bq=nil
+local function d1(model,plr,a3,origin,fov,ae)
+local info=dS(model,a3,origin,fov,ae,true)
+if info and (bq==nil or info.score<bq.score) then
+if B.WallCheck and not cj(origin,info.part,model) then aZ.wall+=1 return end
+info.player=plr
+bq=info
+end
+end
+local function d5(a3,origin,fov,ae)
+bq=nil
+for _,plr in ipairs(Players:GetPlayers()) do
+if plr~=player and plr.Character and (not A.forced or plr==A.forced) and not (B.TeamCheck and dC(plr) and not A.forced) then
+d1(plr.Character,plr,a3,origin,fov,ae)
+end
+end
+if B.IncludeNPCs and not A.forced then
+local list=B.AllHumanoids and a8() or CollectionService:GetTagged(B.TargetTag)
+for _,aU in ipairs(list) do
+if aU:IsA("Model") and aU~=player.Character and not Players:GetPlayerFromCharacter(aU) then
+d1(aU,nil,a3,origin,fov,ae)
+end
+end
+end
+return bq
+end
+local function c5(info,origin)
+local aQ=info.part.Position
+if B.Prediction and B.ProjectileSpeed>0 then
+local vel=info.vel
+if not vel or vel.Magnitude<0.5 then vel=info.part.AssemblyLinearVelocity end
+if vel.Magnitude<0.5 and info.hum then vel=info.hum.MoveDirection*info.hum.WalkSpeed end
+local t=info.dist/B.ProjectileSpeed
+for _=1,2 do
+local p=aQ+vel*t*B.PredictionScale
+t=(p-origin).Magnitude/B.ProjectileSpeed
+end
+aQ+=vel*t*B.PredictionScale
+end
+return aQ
+end
+local function cA()
+local ga=dU.IS:GetLastInputType()
+local eI=ga==dU.TH or ga.Name:sub(1,7)=="Gamepad"
+if not eI and dU.IS.MouseEnabled and dU.IS.MouseBehavior~=Enum.MouseBehavior.LockCenter then
+return dU.IS:GetMouseLocation()
+end
+return Camera.ViewportSize*0.5
+end
+local function stab(tg,pt,dt)
+-- aim point is tracked relative to the target's root: animation jitter / part switching is filtered out,
+-- while real movement of the target is followed with zero lag
+local model=tg.model
+local root=model.PrimaryPart or model:FindFirstChild("HumanoidRootPart")
+if not root then A.aimModel=nil return pt end
+local off=pt-root.Position
+if A.aimModel~=model or not A.aimOff or (off-A.aimOff).Magnitude>8 then
+A.aimModel=model
+A.aimOff=off
+return pt
+end
+local rate=6+70*(1-mc(B.Stability,0,1))
+A.aimOff=A.aimOff:Lerp(off,1-math.exp(-rate*dt))
+return root.Position+A.aimOff
+end
+local function eW(a3,f1,dt,e9,px)
+local cf=Camera.CFrame
+local origin=cf.Position
+local fs=f1-origin
+if fs.Magnitude<1e-3 then return false end
+local ea=Camera:ViewportPointToRay(a3.X,a3.Y).Direction.Unit
+local fC=fs.Unit
+local fw=math.acos(mc(ea:Dot(fC),-1,1))
+local dz=math.rad(B.Deadzone)
+-- how fast is the player steering the camera by hand? (assist yields so the two never fight)
+local user=0
+if A.lastLook then
+user=math.acos(mc(A.lastLook:Dot(cf.LookVector),-1,1))/mx(dt,1e-3)
+end
+local yt=(B.YieldInput and user>math.rad(90)) and 1 or 0
+A.yield+=(yt-A.yield)*(1-math.exp(-10*dt))
+if fw<=dz*0.4 then
+A.rate*=0.5
+return true
+end
+local soft=mc((fw-dz*0.4)/mx(dz*1.2,1e-4),0,1)
+soft=soft*soft*(3-2*soft)
+local f3=ea:Cross(fC)
+if f3.Magnitude<1e-5 then return true end
+local gp=1+B.Magnetism*(1-mc(px/mx(B.FOV,1),0,1))
+local fm=math.min(B.Strength*gp,1)*(1-0.55*A.yield)
+local f4=1-math.exp(-B.Smoothing*dt)
+local want=math.min(fw*f4*fm*e9*soft,math.rad(B.MaxTurnRate)*dt)
+-- angular-velocity smoothing removes frame-to-frame jerk (the "shaking")
+local kr=1-math.exp(-(10+30*(1-mc(B.Stability,0,1)))*dt)
+A.rate+=(want/dt-A.rate)*kr
+local turn=math.min(A.rate*dt,fw*0.92)
+if turn<=1e-5 then return true end
+local el=CFrame.fromAxisAngle(f3.Unit,turn)*cf.LookVector
+if math.abs(el.Unit.Y)>0.999 then return true end
+Camera.CFrame=CFrame.lookAt(origin,origin+el)
+return true
+end
+local fb=z("Frame",{Name="ESP",Size=US(1,1),BT=1,Parent=ay})
+local au,espAccum={},0
+local function df(model)
+local it=au[model]
+if it then
+pcall(function() it.hl:Destroy() end)
+pcall(function() it.root:Destroy() end)
+pcall(function() it.ar:Destroy() end)
+au[model]=nil
+end
+end
+function bt()
+for model in pairs(au) do df(model) end
+end
+local function dL(G,size,f7)
+return z("TextLabel",{
+BT=1,Size=UO(180,16),AP=f7,Text="",TC=j.White,
+TextStrokeTransparency=0.35,TextStrokeColor3=j.Black,Font=N,TextSize=size,Parent=G,
+})
+end
+local ESPX={}
+ESPX.SK15={{"Head","UpperTorso"},{"UpperTorso","LowerTorso"},{"UpperTorso","LeftUpperArm"},{"LeftUpperArm","LeftLowerArm"},{"LeftLowerArm","LeftHand"},{"UpperTorso","RightUpperArm"},{"RightUpperArm","RightLowerArm"},{"RightLowerArm","RightHand"},{"LowerTorso","LeftUpperLeg"},{"LeftUpperLeg","LeftLowerLeg"},{"LeftLowerLeg","LeftFoot"},{"LowerTorso","RightUpperLeg"},{"RightUpperLeg","RightLowerLeg"},{"RightLowerLeg","RightFoot"}}
+ESPX.SK6={{"Head","Torso"},{"Torso","Left Arm"},{"Torso","Right Arm"},{"Torso","Left Leg"},{"Torso","Right Leg"}}
+ESPX.pairs=function(model)
+local def=model:FindFirstChild("UpperTorso") and ESPX.SK15 or ESPX.SK6
+local out={}
+for _,pr in def do
+local a,b=model:FindFirstChild(pr[1]),model:FindFirstChild(pr[2])
+if a and b and a:IsA("BasePart") and b:IsA("BasePart") then out[#out+1]={a,b} end
+end
+return out
+end
+ESPX.corners=function(it,on,x0,y0,x1,y1,w,h)
+local cn=it.cn
+if not on then
+if it.cnOn then
+for i=1,8 do cn[i].Visible=false end
+it.cnOn=false
+end
+return
+end
+it.cnOn=true
+local th=it.th or 2
+local Lw=mc(w*0.3,5,18)
+local Lh=mc(h*0.2,5,22)
+local function s(i,x,y,sw,sh)
+local f=cn[i]
+f.Visible=true
+f.Position=UO(x,y)
+f.Size=UO(sw,sh)
+end
+s(1,x0,y0,Lw,th) s(2,x0,y0,th,Lh)
+s(3,x1-Lw,y0,Lw,th) s(4,x1-th,y0,th,Lh)
+s(5,x0,y1-th,Lw,th) s(6,x0,y1-Lh,th,Lh)
+s(7,x1-Lw,y1-th,Lw,th) s(8,x1-th,y1-Lh,th,Lh)
+end
+ESPX.head=function(it,on,h)
+local hd=it.hd
+local hp=it.headP
+if on and hp and hp.Parent then
+local v=Camera:WorldToViewportPoint(hp.Position)
+if v.Z>0 then
+local sz=mc(h*0.11,4,11)
+hd.Size=UO(sz,sz)
+hd.Position=UO(v.X,v.Y)
+hd.Visible=true
+return
+end
+end
+hd.Visible=false
+end
+ESPX.skel=function(it,on)
+local sk=it.sk
+local prs=it.pairs
+local n=0
+if on and prs and (it.dist or 0)<450 then
+for _,pr in prs do
+local a,b=pr[1],pr[2]
+if a.Parent and b.Parent then
+local va=Camera:WorldToViewportPoint(a.Position)
+local vb=Camera:WorldToViewportPoint(b.Position)
+if va.Z>0 and vb.Z>0 then
+n+=1
+local f=sk[n]
+if not f then break end
+local dx,dy=vb.X-va.X,vb.Y-va.Y
+f.Size=UO(math.sqrt(dx*dx+dy*dy),1.5)
+f.Position=UO((va.X+vb.X)*0.5,(va.Y+vb.Y)*0.5)
+f.Rotation=math.deg(math.atan2(dy,dx))
+f.Visible=true
+end
+end
+end
+end
+for i=n+1,#sk do
+if sk[i].Visible then sk[i].Visible=false end
+end
+end
+ESPX.arrow=function(it,vs,cf,pos)
+local v=cf:PointToObjectSpace(pos)
+local dx,dy=v.X,-v.Y
+local m=math.sqrt(dx*dx+dy*dy)
+if m<1e-3 then dx,dy,m=0,-1,1 end
+dx,dy=dx/m,dy/m
+local rx,ry=vs.X*0.5-36,vs.Y*0.5-36
+local t=math.min(rx/mx(math.abs(dx),1e-4),ry/mx(math.abs(dy),1e-4))
+local px,py=vs.X*0.5+dx*t,vs.Y*0.5+dy*t
+local back=math.atan2(dy,dx)+math.pi
+for i,off in {-0.62,0.62} do
+local a=back+off
+local f=(i==1) and it.ab1 or it.ab2
+f.Position=UO(px+math.cos(a)*7,py+math.sin(a)*7)
+f.Rotation=math.deg(a)
+end
+it.ad.Position=UO(px-dx*22,py-dy*22)
+it.ad.Text=string.format("%d",mf((it.dist or 0)+0.5))
+return true
+end
+local function eO(model)
+local hl=z("Highlight",{
+Adornee=model,DepthMode=Enum.HighlightDepthMode.AlwaysOnTop,
+FillTransparency=0.8,OutlineTransparency=0,Parent=model,
+})
+local root=z("Frame",{Name="T",Size=US(1,1),BT=1,Visible=false,Parent=fb})
+local box=z("Frame",{BC=j.White,BT=0.93,Parent=root})
+local hpBg=z("Frame",{BC=j.Dark,BT=0.25,Parent=root})
+local it={
+hl=hl,root=root,box=box,bs=stroke(box,j.White,0,1.5),hpBg=hpBg,frac=1,on=false,
+hpFill=z("Frame",{AP=V2(0,1),Position=US(0,1),Size=US(1,1),BC=j.Good,Parent=hpBg}),
+nm=dL(root,13,V2(0.5,1)),ds=dL(root,12,V2(0.5,0)),
+tr=z("Frame",{AP=V2(0.5,0.5),BC=j.White,Parent=root}),
+}
+it.cn={}
+for i=1,8 do it.cn[i]=z("Frame",{BC=j.White,Visible=false,Parent=root}) end
+it.sk={}
+for i=1,14 do it.sk[i]=z("Frame",{AP=V2(0.5,0.5),BC=j.White,Visible=false,Parent=root}) end
+it.hd=z("Frame",{AP=V2(0.5,0.5),BC=j.White,Visible=false,Parent=root})
+C(it.hd,6)
+it.hp2=dL(root,11,V2(1,0.5))
+it.hp2.TextXAlignment=Enum.TextXAlignment.Right
+it.tl=dL(root,11,V2(0.5,0))
+it.ar=z("Frame",{Name="Arrow",Size=US(1,1),BT=1,Visible=false,Parent=fb})
+it.ab1=z("Frame",{AP=V2(0.5,0.5),Size=UO(14,3),BC=j.White,Parent=it.ar})
+it.ab2=z("Frame",{AP=V2(0.5,0.5),Size=UO(14,3),BC=j.White,Parent=it.ar})
+it.ad=dL(it.ar,11,V2(0.5,0.5))
+au[model]=it
+return it
+end
+local function bD(model,plr,origin,bX)
+if not model.Parent or (model==player.Character and not B.ESPSelf) then return end
+local hum=model:FindFirstChildOfClass("Humanoid")
+local root=model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+if not hum or not root or (B.IgnoreDead and hum.Health<=0) then return end
+if plr and not B.ESPShowTeammates and dC(plr) then return end
+local dist=(root.Position-origin).Magnitude
+if dist>B.ESPMaxDistance then return end
+bX[model]=true
+local it=au[model] or eO(model)
+local eL=A.target~=nil and A.target.model==model
+local L=j.Bad
+if B.ESPTeamColors and plr and plr.Team then L=plr.TeamColor.Color end
+if B.ESPVisible then
+L=cj(origin,model:FindFirstChild("Head") or root,model) and j.Good or j.Bad
+end
+if eL then L=j.Accent end
+it.rp,it.on=root,true
+it.frac=hum.MaxHealth>0 and mc(hum.Health/hum.MaxHealth,0,1) or 1
+it.hl.Enabled=B.ESPHighlight
+it.hl.FillColor,it.hl.OutlineColor=L,L
+it.bs.Color,it.bs.Thickness=L,eL and 2.5 or 1.5
+it.box.BackgroundColor3,it.tr.BackgroundColor3,it.nm.TextColor3=L,L,L
+it.nm.Text=plr and plr.DisplayName or model.Name
+it.ds.Text=string.format("%d st",mf(dist+0.5))
+it.hpFill.BackgroundColor3=j.Bad:Lerp(j.Good,it.frac)
+it.th=eL and 3 or 2
+it.dist=dist
+if not it.pairs or os.clock()-(it.pairsT or 0)>2 then
+it.pairs=ESPX.pairs(model)
+it.pairsT=os.clock()
+it.headP=model:FindFirstChild("Head")
+end
+local tool=model:FindFirstChildOfClass("Tool")
+it.tl.Text=tool and tool.Name or ""
+it.hp2.Text=tostring(mf(hum.Health+0.5))
+for _,f in it.cn do f.BackgroundColor3=L end
+for _,f in it.sk do f.BackgroundColor3=L end
+it.hd.BackgroundColor3=L
+it.ab1.BackgroundColor3=L
+it.ab2.BackgroundColor3=L
+it.ad.TextColor3=L
+it.tl.TextColor3=j.Sub
+it.hp2.TextColor3=j.White
+end
+local fK,ESP_BOT=Vector3.new(0,2.8,0),Vector3.new(0,3.1,0)
+local function fk()
+local vs=Camera.ViewportSize
+local dV=B.ESPTracerFrom
+local ox,oy=vs.X/2,dV=="Top" and 0 or (dV=="Center" and vs.Y/2 or vs.Y)
+local cf=Camera.CFrame
+for _,it in pairs(au) do
+local gn,arrow=false,false
+local r=it.rp
+if it.on and r and r.Parent then
+local aQ=r.Position
+local ej=Camera:WorldToViewportPoint(aQ+fK)
+local eb=Camera:WorldToViewportPoint(aQ-ESP_BOT)
+local inView=ej.Z>0 and eb.Z>0 and ej.X>-80 and ej.X<vs.X+80 and ej.Y>-120 and ej.Y<vs.Y+120
+if inView then
+gn=true
+local h=mx(eb.Y-ej.Y,6)
+local w=h*0.55
+local cx=(ej.X+eb.X)*0.5
+local top=ej.Y
+local x0,x1,y1=cx-w*0.5,cx+w*0.5,top+h
+local corners=B.ESPBoxes and B.ESPCorners
+it.box.Visible=B.ESPBoxes and not corners
+it.box.Position=UO(x0,top)
+it.box.Size=UO(w,h)
+ESPX.corners(it,corners,x0,top,x1,y1,w,h)
+it.hpBg.Visible=B.ESPHealth
+it.hpBg.Position=UO(x0-7,top)
+it.hpBg.Size=UO(3,h)
+it.hpFill.Size=US(1,it.frac)
+it.hp2.Visible=B.ESPHealth and B.ESPHealthText
+it.hp2.Position=UO(x0-11,top+h*(1-it.frac))
+it.nm.Visible=B.ESPNames
+it.nm.Position=UO(cx,top-3)
+it.ds.Visible=B.ESPDistance
+it.ds.Position=UO(cx,y1+3)
+it.tl.Visible=B.ESPTool and it.tl.Text~=""
+it.tl.Position=UO(cx,y1+(B.ESPDistance and 17 or 3))
+it.tr.Visible=B.ESPTracers
+if B.ESPTracers then
+local dx,dy=cx-ox,y1-oy
+it.tr.Size=UO(math.sqrt(dx*dx+dy*dy),1.5)
+it.tr.Position=UO((cx+ox)*0.5,(y1+oy)*0.5)
+it.tr.Rotation=math.deg(math.atan2(dy,dx))
+end
+ESPX.head(it,B.ESPHeadDot,h)
+ESPX.skel(it,B.ESPSkeleton)
+elseif B.ESPArrows then
+arrow=ESPX.arrow(it,vs,cf,aQ)
+end
+end
+it.root.Visible=gn
+if it.ar then it.ar.Visible=arrow end
+end
+end
+local function eT(dt)
+if not B.ESP or not Camera then
+if next(au) then bt() end
+return
+end
+espAccum+=dt
+if espAccum>=0.1 then
+espAccum=0
+local origin=Camera.CFrame.Position
+local bX={}
+for _,plr in ipairs(Players:GetPlayers()) do
+if plr~=player and plr.Character then bD(plr.Character,plr,origin,bX) end
+end
+if player.Character and B.ESPSelf then bD(player.Character,player,origin,bX) end
+if B.ESPNPCs then
+for _,m in ipairs(a8()) do
+if not bX[m] and not Players:GetPlayerFromCharacter(m) then bD(m,nil,origin,bX) end
+end
+end
+for model in pairs(au) do
+if not bX[model] then df(model) end
+end
+end
+fk()
+end
+aC=z("ScreenGui",{
+Name="RSB_Aim",ResetOnSpawn=false,DisplayOrder=99,
+ZIndexBehavior=dU.e2,Parent=bz,
+})
+co(aC)
+pcall(function() aC.ScreenInsets=Enum.ScreenInsets.DeviceSafeInsets end)
+local c9={
+OFF=M(88,92,112),ON=M(0,170,205),
+LOCK=M(228,52,92),HOLD=M(110,120,160),
+}
+local bc=c9.ON
+local ax=V2(tonumber(O.aimX) or-24,tonumber(O.aimY) or-150)
+local eM,fadeVal=os.clock(),0
+local function ew() eM=os.clock() end
+local aP=z("CanvasGroup",{
+Name="Cluster",AP=V2(1,1),Size=UO(104,104),
+BT=1,Visible=B.ShowButton,Parent=aC,
+})
+local cY=z("UIScale",{Scale=B.ButtonScale,Parent=aP})
+local bL=z("Frame",{Name="AimRoot",Position=UO(10,4),Size=UO(84,92),BT=1,Parent=aP})
+local e0=z("Frame",{Size=UO(84,84),Position=UO(0,10),BC=j.Black,BT=0.6,Parent=bL})
+C(e0,42)
+local eg=z("Frame",{Size=UO(84,84),Position=UO(0,8),BC=bc:Lerp(j.Black,0.5),Parent=bL})
+C(eg,42)
+local ai=z("Frame",{Size=UO(84,84),BC=bc,Parent=bL})
+C(ai,42)
+R(ai,M(255,255,255),M(150,150,160),90)
+stroke(ai,j.White,0.55,2)
+local fU=stroke(ai,bc,1,3)
+local ei=z("Frame",{Size=UN(0.72,0,0.4,0),Position=UN(0.14,0,0,3),BC=j.White,Parent=ai})
+C(ei,30)
+z("UIGradient",{Transparency=NumberSequence.new(0.68,1),Rotation=90,Parent=ei})
+local ef=z("Frame",{AP=V2(0.5,0.5),Position=US(0.5,0.5),Size=UN(1,-14,1,-14),BT=1,Parent=ai})
+C(ef,40)
+stroke(ef,j.White,0.72,1.5)
+local bQ=P(ai,"AIM",20,j.White,N,dU.XC)
+bQ.Position=US(0,0.14)
+bQ.Size=US(1,0.4)
+bQ.TextStrokeColor3=j.Black
+bQ.TextStrokeTransparency=0.7
+local dw=P(ai,"ON",12,j.White,FONT_M,dU.XC)
+dw.Position=US(0,0.55)
+dw.Size=US(1,0.26)
+local cD=z("UIScale",{Parent=bL})
+local function dB()
+aP.Position=UN(1,ax.X,1,ax.Y)
+end
+local function cn(off)
+local size=aC.AbsoluteSize
+local cs=104*B.ButtonScale
+ax=V2(
+mc(off.X,-mx(size.X-cs,4),-4),
+mc(off.Y,-mx(size.Y-cs,4),-4)
+)
+dB()
+end
+dB()
+function aA()
+cY.Scale=B.ButtonScale
+aP.Visible=B.ShowButton
+cn(ax)
+end
+local function gi()
+cD.Scale=1.16
+tw(cD,0.38,{Scale=1},dU.EB)
+end
+local function f5()
+ew()
+gi()
+if not B.Enabled then
+B.Enabled=true
+if B.Mode=="Toggle" then A.toggled=true end
+av("Enabled") ac()
+F("Aim assist","Turned ON","success")
+return
+end
+if B.Mode=="Hold" then return end
+if B.Mode=="Toggle" then
+A.toggled=not A.toggled
+F("Aim assist",A.toggled and "Turned ON" or "Turned OFF",A.toggled and "success" or "info")
+else
+B.Enabled=false
+av("Enabled") ac()
+F("Aim assist","Turned OFF","info")
+end
+end
+local press={input=nil,startPos=nil,startOffset=nil,moved=false}
+local gl=z("TextButton",{Size=UO(84,92),BT=1,Text="",AutoButtonColor=false,ZIndex=10,Parent=bL})
+local function eY(input)
+return input.UserInputType==dU.TH or input.UserInputType==dU.M1
+end
+gl.InputBegan:Connect(function(input)
+if not eY(input) then return end
+ew()
+press.input,press.startPos,press.startOffset,press.moved=input,input.Position,ax,false
+tw(ai,0.06,{Position=UO(0,5)})
+if B.Mode=="Hold" then A.holding=true end
+end)
+Q(dU.IS.InputChanged:Connect(function(input)
+if not press.input then return end
+local t=input.UserInputType
+if t==dU.MM or (t==dU.TH and input==press.input) then
+local d=V2(input.Position.X-press.startPos.X,input.Position.Y-press.startPos.Y)
+if not press.moved and d.Magnitude>14 then
+press.moved=true
+A.holding=false
+end
+if press.moved then
+ew()
+cn(press.startOffset+d)
+end
+end
+end))
+Q(dU.IS.InputEnded:Connect(function(input)
+if not press.input then return end
+local t=input.UserInputType
+local e7=input==press.input or (t==dU.M1 and press.input.UserInputType==dU.M1)
+if not e7 then return end
+tw(ai,0.3,{Position=UO(0,0)},dU.EB)
+if B.Mode=="Hold" then A.holding=false end
+if press.moved then
+O.aimX,O.aimY=ax.X,ax.Y
+W()
+else
+f5()
+end
+press.input=nil
+end))
+local function cF(input)
+return (input.UserInputType==eB) or (input.KeyCode==e6)
+end
+Q(dU.IS.InputBegan:Connect(function(input,af)
+if af then return end
+if input.KeyCode==ey then
+B.Enabled=not B.Enabled
+av("Enabled") ac() ew()
+F("Aim assist",B.Enabled and "Turned ON" or "Turned OFF",B.Enabled and "success" or "info")
+return
+end
+if cF(input) then
+A.holding=true
+if B.Mode=="Toggle" then A.toggled=not A.toggled end
+end
+end))
+Q(dU.IS.InputEnded:Connect(function(input)
+if cF(input) then A.holding=false end
+end))
+Q(dU.IS.TouchStarted:Connect(function(touch,af)
+if not af and not ar[touch] then
+ar[touch]=true
+worldTouchCount+=1
+end
+end))
+Q(dU.IS.TouchEnded:Connect(function(touch)
+if ar[touch] then
+ar[touch]=nil
+worldTouchCount=mx(worldTouchCount-1,0)
+end
+end))
+Q(dU.IS.WindowFocusReleased:Connect(function()
+A.holding=false
+press.input=nil
+ar,worldTouchCount={},0
+end))
+local dd="ON"
+function an(ad)
+if not B.Enabled then return "OFF" end
+if A.target then return "LOCK" end
+if ad then return "ON" end
+if B.Mode=="Hold" then return "HOLD" end
+return "OFF"
+end
+local function cQ(a3,ad,dt)
+local k=1-math.exp(-16*dt)
+local bw=os.clock()
+local gI=not D.reduceMotion
+local cU=B.Enabled and B.ShowFOV
+br.Visible=cU
+if cU then
+local d=B.FOV*2
+br.Size=UO(d,d)
+br.Position=UO(a3.X,a3.Y)
+local gH=A.target and j.Bad or (ad and j.Accent or j.Sub)
+a2.Color=a2.Color:Lerp(gH,k)
+local fG=ad and 0.1 or 0.6
+if gI and ad and not A.target then fG+=math.sin(bw*3)*0.08 end
+a2.Transparency=a2.Transparency+(fG-a2.Transparency)*k
+end
+local cG=an(ad)
+if cG~=dd then
+dd=cG
+dw.Text=cG
+local c=c9[cG] or c9.ON
+bc=c
+tw(ai,0.2,{BackgroundColor3=c})
+tw(eg,0.2,{BackgroundColor3=c:Lerp(j.Black,0.5)})
+tw(fU,0.2,{Color=c,Transparency=(cG=="LOCK") and 0.2 or 1})
+end
+if B.AutoFade then
+local gO=(bw-eM)>3 and not ad and not A.target
+fadeVal+=((gO and 0.45 or 0)-fadeVal)*k
+else
+fadeVal=0
+end
+aP.GroupTransparency=fadeVal
+local t=A.target
+if B.ShowMarker and t and t.part and t.part.Parent then
+local vp,on=Camera:WorldToViewportPoint(t.part.Position)
+if on then
+marker.Visible=true
+marker.Position=UO(vp.X,vp.Y)
+dK.Visible=B.ShowInfo
+if B.ShowInfo then
+fl.Text=(t.player and t.player.DisplayName or t.model.Name).."  "..math.floor(t.dist).." st"
+local frac=t.hum.MaxHealth>0 and mc(t.hum.Health/t.hum.MaxHealth,0,1) or 1
+hpFill.Size=US(frac,1)
+hpFill.BackgroundColor3=j.Bad:Lerp(j.Good,frac)
+end
+else
+marker.Visible=false
+end
+else
+marker.Visible=false
+end
+cM.Visible=B.Debug
+if B.Debug then
+cM.Text=string.format("seen %d dead %d off %d fov %d dist %d wall %d",
+aZ.seen,aZ.dead,aZ.off,aZ.fov,aZ.dist,aZ.wall)
+end
+end
+local function fW(dt)
+Camera=Workspace.CurrentCamera
+if not Camera then return end
+dt=mc(dt,0.001,0.05)
+local a3=cA()
+local ad=bn()
+local bw=os.clock()
+if ad then
+local origin=Camera.CFrame.Position
+local fov=B.FOV
+local fH=A.target
+if fH then
+local gN=B.Sticky and B.StickyFOVMultiplier or 1
+local info=dS(fH.model,a3,origin,fov*gN,fH.part,false)
+if info then
+info.player=fH.player
+A.target=info
+A.seenAt=bw
+elseif fH.part and fH.part.Parent and fH.hum.Health>0 and bw-A.seenAt<0.22 then
+-- brief grace period: a one-frame wall/FOV flicker no longer drops the lock (no stutter)
+else
+A.target=nil
+end
+end
+if bw-A.lastScan>=dm then
+A.lastScan=bw
+for key in aZ do aZ[key]=0 end
+local aF=d5(a3,origin,fov,A.target and A.target.part)
+if aF and (not A.target or aF.model==A.target.model
+or aF.score<A.target.score*B.SwitchMargin) then
+if not A.target or A.target.model~=aF.model then
+A.lockedAt=bw
+A.rate=0
+end
+A.target=aF
+A.seenAt=bw
+end
+end
+local tg=A.target
+if tg then
+local e9=B.EngageTime>0 and mc((bw-A.lockedAt)/B.EngageTime,0,1) or 1
+local pt=stab(tg,c5(tg,origin),dt)
+eW(a3,pt,dt,e9,tg.px)
+else
+A.rate=0
+A.aimModel=nil
+end
+else
+A.target=nil
+A.rate=0
+A.aimModel=nil
+end
+cQ(a3,ad,dt)
+eT(dt)
+A.lastLook=Camera.CFrame.LookVector
+end
+D.getHum=a8
+dU.RS:BindToRenderStep(RENDER_NAME,Enum.RenderPriority.Camera.Value+1,function(dt) aB(fW,dt) end)
+return B,A,ct,bb,av,ac,aA,an,bn,bt,ay,aC,RENDER_NAME
+end)()
+local gL={{"Home","home"},{"Player","user"},{"Fly","fly"},{"Teleport","tp"},{"Spectate","spectate"},{"Target","pick"},{"Aim","aim"},{"ESP","esp"},{"Visuals","chams"},{"Performance","fps"},{"Server","ping"},{"Settings","settings"}}
+z("UIListLayout",{Padding=UD(0,4),SortOrder=dU.e1,Parent=dk})
+local cW,d0,ec,ci,tabHolders={},{},{},{},{}
+local function di(name)
+if D.currentTab==name then return end
+local gm=aO[D.currentTab]
+if gm then gm.canvas.Visible=false gm.canvas.GroupTransparency=1 end
+D.currentTab=name
+local p=aO[name]
+p.canvas.Visible=true
+p.canvas.Position=UO(0,14)
+tw(p.canvas,0.3,{GroupTransparency=0,Position=UO(0,0)})
+for n,b in cW do
+local on=(n==name)
+tw(b,0.2,{BackgroundTransparency=on and 0.5 or 1})
+tw(ci[n],0.2,{TextColor3=on and j.Text or j.Sub})
+tw(ec[n],0.25,{BackgroundTransparency=on and 0 or 1,Size=UO(3,on and 20 or 6)},dU.EB)
+d0[n].SetColor(on and j.Accent or j.Sub)
+end
+a5.Text=""
+end
+for i,b5 in ipairs(gL) do
+aO[b5[1]]=fL(d6)
+local b=z("TextButton",{
+Size=UN(1,0,0,36),BC=j.Accent,BT=1,
+Text="",TextSize=14,Font=N,TC=j.Sub,
+TextXAlignment=dU.XL,AutoButtonColor=false,LayoutOrder=i,Parent=dk,
+})
+C(b,10)
+local tl=z("TextLabel",{
+BT=1,Position=UO(42,0),Size=UN(1,-46,1,0),
+Text=b5[1],TextSize=15,Font=N,TC=j.Sub,TextXAlignment=dU.XL,
+TextTruncate=Enum.TextTruncate.AtEnd,Parent=b,
+})
+ci[b5[1]]=tl
+local ih=z("Frame",{Size=UO(26,36),Position=UO(8,0),BT=1,Parent=b})
+local g=bC(ih,b5[2],18,j.Sub)
+local bar=z("Frame",{AP=V2(0,0.5),Position=UN(0,0,0.5,0),Size=UO(3,6),BC=j.Accent,BT=1,Parent=b})
+C(bar,2)
+J(function(c) bar.BackgroundColor3=c if D.currentTab==b5[1] then g.SetColor(c) end end)
+b.MouseEnter:Connect(function() if D.currentTab~=b5[1] then tw(b,0.15,{BackgroundTransparency=0.8}) end end)
+b.MouseLeave:Connect(function() if D.currentTab~=b5[1] then tw(b,0.2,{BackgroundTransparency=1}) end end)
+d0[b5[1]],ec[b5[1]],tabHolders[b5[1]]=g,bar,ih
+cW[b5[1]]=b
+b.Activated:Connect(function() di(b5[1]) end)
+end
+local searchPage=fL(d6)
+local searchRows={}
+local function flashRow(frame)
+local st=z("UIStroke",{Color=j.Accent,Thickness=2.5,Transparency=0,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=frame})
+tw(st,1.4,{Transparency=1})
+task.delay(1.5,function() st:Destroy() end)
+end
+local function goTo(tab,e)
+a5.Text=""
+di(tab)
+task.spawn(function()
+task.wait(0.2)
+local pg=aO[tab]
+if pg and e.frame and e.frame.Parent then
+local y=e.frame.AbsolutePosition.Y-pg.scroll.AbsolutePosition.Y+pg.scroll.CanvasPosition.Y-6
+pg.scroll.CanvasPosition=Vector2.new(0,mx(y,0))
+flashRow(e.frame)
+end
+end)
+end
+D.runSearch=function(q)
+q=(q or ""):lower():gsub("^%s+",""):gsub("%s+$","")
+local cur=aO[D.currentTab]
+for _,r in searchRows do r:Destroy() end
+table.clear(searchRows)
+if q=="" then
+searchPage.canvas.Visible=false
+searchPage.canvas.GroupTransparency=1
+if cur then
+cur.canvas.Visible=true
+cur.canvas.GroupTransparency=0
+end
+return
+end
+if cur then cur.canvas.Visible=false end
+searchPage.canvas.Visible=true
+searchPage.canvas.GroupTransparency=0
+local n=0
+for _,tab in ipairs(gL) do
+local pg=aO[tab[1]]
+for _,e in ipairs(pg.rows) do
+if n<40 and not e.header and not e.info and e.frame and e.frame.Parent then
+local title=e.title or e.name
+local hay=e.name
+local tr=D.TRL[title:lower()]
+if tr then hay=hay.." "..tr:lower() end
+if e.btns then
+local parts={}
+for _,b in e.btns do
+local t=D.TRL[b:lower()]
+if t then hay=hay.." "..t end
+parts[#parts+1]=(D.lang=="ar" and t) or b
+end
+title=table.concat(parts," · ")
+end
+if hay:find(q,1,true) then
+n+=1
+local row=z("TextButton",{Size=UN(1,0,0,48),BC=j.Face,BT=0.4,Text="",AutoButtonColor=false,LayoutOrder=n,Parent=searchPage.scroll})
+C(row,12)
+stroke(row,j.White,0.88,1)
+local t1=P(row,title,14,j.Text,N)
+t1.Position=UO(14,0)
+t1.Size=UN(0.62,-14,1,0)
+local t2=P(row,tab[1],12,j.Accent,N,dU.XR)
+t2.AnchorPoint=V2(1,0)
+t2.Position=UN(1,-14,0,0)
+t2.Size=UN(0.38,0,1,0)
+row.Activated:Connect(function() goTo(tab[1],e) end)
+searchRows[#searchRows+1]=row
+end
+end
+end
+end
+if n==0 then
+local row=z("Frame",{Size=UN(1,0,0,48),BT=1,Parent=searchPage.scroll})
+local t=P(row,"No results",14,j.Sub,bN,dU.XC)
+t.Size=US(1,1)
+searchRows[#searchRows+1]=row
+end
+end
+dU.responsive=function(p)
+ee.Size=UN(0,p and 64 or 138,1,-18)
+aK.Position=UO(p and 82 or 156,8)
+aK.Size=UN(1,p and-92 or-166,1,-18)
+for _,l in ci do l.Visible=not p end
+for _,h in tabHolders do h.Position=UO(p and 15 or 8,0) end
+bU.Text=p and ("RSB  v"..cq) or dZ
+bT.Size=UO(p and 104 or 190,16)
+b7.Visible=not p
+bV.Size=UO(p and 44 or 130,36)
+end
+local dn=true
+local eK=z("Frame",{
+Size=UO(70,460),Position=UO(-140,-40),Rotation=18,
+BC=j.White,ZIndex=3,Parent=bG,
+})
+z("UIGradient",{
+Transparency=NumberSequence.new({NK(0,1),NK(0.5,0.97),NK(1,1)}),
+Parent=eK,
+})
+task.spawn(function()
+while dn do
+task.wait(7)
+if dn and D.open and not D.reduceMotion then
+eK.Position=UO(-140,-40)
+tw(eK,1.4,{Position=UO(aW.X+80,-40)},Enum.EasingStyle.Sine,Enum.EasingDirection.InOut)
+end
+end
+end)
+aB(function()
+local p=aO.Teleport
+dU.P(46,"LOADING TELEPORT MODULE")
+local T={skipTeam=true,npcs=false,place="Behind",autoMode="Nearest",interval=3,followDist=5,blink=40,btn=false,btnAction="Nearest",btnScale=1}
+if type(O.tp)=="table" then
+for k,v in O.tp do
+if T[k]~=nil and type(T[k])==type(v) then T[k]=v end
+end
+end
+-- [v4.9] the floating TP button always starts hidden (enable it with "TP button" in the Teleport tab)
+T.btn=false
+local function aX() O.tp=table.clone(T) W() end
+local ca,c7,selected=nil,nil,nil
+local I,bh,bf
+local function aM()
+local out={}
+local my=aJ()
+if not my then return out end
+local origin=my.Position
+local function eP(key,name,model,hum,plr)
+local r=model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+if r and hum.Health>0 then
+out[#out+1]={key=key,name=name,root=r,hum=hum,plr=plr,dist=(r.Position-origin).Magnitude}
+end
+end
+for _,plr in ipairs(Players:GetPlayers()) do
+local ch=plr.Character
+if plr~=player and ch and not (T.skipTeam and player.Team~=nil and plr.Team==player.Team) then
+local hum=ch:FindFirstChildOfClass("Humanoid")
+if hum then eP(plr,plr.DisplayName,ch,hum,plr) end
+end
+end
+if T.npcs and D.getHum then
+for _,m in ipairs(D.getHum()) do
+local d=m:FindFirstChildOfClass("Humanoid")
+if d and m~=player.Character and not Players:GetPlayerFromCharacter(m) then
+eP(m,m.Name,m,d,nil)
+end
+end
+end
+table.sort(out,function(a,b) return a.dist<b.dist end)
+return out
+end
+local function ep(b9,list)
+if #list==0 then return nil end
+if b9=="Random" then return list[math.random(#list)] end
+if b9=="Lowest HP" then
+local aF=list[1]
+for _,c in ipairs(list) do
+if c.hum.Health<aF.hum.Health then aF=c end
+end
+return aF
+end
+return list[1]
+end
+local function cN(cf)
+local ch,my=player.Character,aJ()
+if not (ch and my) then return false end
+ca=my.CFrame
+ch:PivotTo(cf)
+my.AssemblyLinearVelocity=Vector3.zero
+return true
+end
+local function ev(c)
+if not (c.root and c.root.Parent) then return false end
+local bj=c.root.CFrame
+local cf=bj
+if T.place=="Behind" then cf=bj*CFrame.new(0,0,4)
+elseif T.place=="Above" then cf=bj+Vector3.new(0,6,0) end
+return cN(cf)
+end
+local function go(b9,text)
+local c=ep(b9,aM())
+if not c then F("Teleport","No players found","warn") return end
+if ev(c) then
+selected=c.key
+F("Teleport",text.." → "..c.name,"success")
+if I then I() end
+end
+end
+local function eS(key)
+local model=nil
+if typeof(key)=="Instance" then
+model=key:IsA("Player") and key.Character or key
+end
+if not (model and model.Parent) then return nil end
+local h=model:FindFirstChildOfClass("Humanoid")
+if not h or h.Health<=0 then return nil end
+return model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+end
+H(p,"Quick teleport")
+V(p,{
+{Text="Nearest",IconKey="tp",Callback=function() go("Nearest","Nearest") end},
+{Text="Random",IconKey="shuffle",Callback=function() go("Random","Random") end},
+})
+V(p,{
+{Text="Lowest HP",IconKey="heart",Callback=function() go("Lowest HP","Lowest HP") end},
+{Text="Back",IconKey="undo",Callback=function()
+if ca and cN(ca) then F("Teleport","Returned to previous spot","success")
+else F("Teleport","No previous position","warn") end
+end},
+})
+H(p,"Players")
+dg(p,"Find player","name…","",function(text,eC)
+if not eC or text=="" then return end
+local q=text:lower()
+for _,plr in ipairs(Players:GetPlayers()) do
+if plr~=player and (plr.Name:lower():find(q,1,true) or plr.DisplayName:lower():find(q,1,true)) then
+local r=plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+if r and ev({root=r}) then
+selected=plr
+F("Teleport","→ "..plr.DisplayName,"success")
+if I then I() end
+else
+F("Teleport",plr.DisplayName.." has no character","warn")
+end
+return
+end
+end
+F("Teleport","Player not found","warn")
+end,"Type a name, press Enter to teleport")
+local a4=aj(p.scroll,UN(1,0,0,0),nil,14,0.55)
+a4.AutomaticSize=dU.e3
+a4.LayoutOrder=p.nextOrder()
+table.insert(p.rows,{frame=a4,name="players list teleport nearest",title="Players"})
+z("UIPadding",{PaddingTop=UD(0,8),PaddingBottom=UD(0,8),PaddingLeft=UD(0,8),PaddingRight=UD(0,8),Parent=a4})
+local bO=z("Frame",{Size=UN(1,0,0,0),AutomaticSize=dU.e3,BT=1,Parent=a4})
+z("UIListLayout",{Padding=UD(0,6),SortOrder=dU.e1,Parent=bO})
+local eD=P(bO,"No players to teleport to",13,j.Sub,bN,dU.XC)
+eD.Size=UN(1,0,0,36)
+eD.LayoutOrder=100000
+local bK={}
+local function eQ(c)
+local b=z("TextButton",{
+Size=UN(1,0,0,44),BC=j.Face,BT=0.45,Text="",AutoButtonColor=false,Parent=bO,
+})
+C(b,10)
+local st=stroke(b,j.Accent,1,1.5)
+local nm=P(b,c.name,14,j.Text,N)
+nm.Position=UO(12,0)
+nm.Size=UN(0.62,-12,1,0)
+local ds=P(b,"",12,j.Sub,FONT_M,dU.XR)
+ds.AnchorPoint=V2(1,0)
+ds.Position=UN(1,-12,0,0)
+ds.Size=UN(0.38,0,1,0)
+local e={btn=b,name=nm,dist=ds,stroke=st,c=c}
+b.Activated:Connect(function()
+if ev(e.c) then
+selected=e.c.key
+F("Teleport","→ "..e.c.name,"success")
+I()
+end
+end)
+return e
+end
+I=function()
+local list=aM()
+local seen={}
+for i=1,math.min(#list,30) do
+local c=list[i]
+seen[c.key]=true
+local e=bK[c.key]
+if not e then e=eQ(c) bK[c.key]=e end
+e.c=c
+e.name.Text=c.name
+e.dist.Text=mf(c.dist+0.5).." st"
+e.btn.LayoutOrder=math.min(mf(c.dist),99999)
+e.stroke.Color=j.Accent
+e.stroke.Transparency=(selected==c.key) and 0.1 or 1
+end
+for k,e in bK do
+if not seen[k] then e.btn:Destroy() bK[k]=nil end
+end
+eD.Visible=next(bK)==nil
+end
+V(p,{{Text="Refresh list",IconKey="respawn",Callback=function() I() end}},58)
+I()
+Q(Players.PlayerAdded:Connect(function() task.delay(1,I) end))
+Q(Players.PlayerRemoving:Connect(function() task.delay(0.2,I) end))
+task.spawn(function()
+while dn do
+task.wait(1.2)
+if D.currentTab=="Teleport" and D.open and not D.minimized then aB(I) end
+end
+end)
+local a0,bY,bu,acc,facc=false,false,nil,0,0
+local function cV()
+if (a0 or bY) and not bu then
+bu=Q(dU.RS.Heartbeat:Connect(function(dt)
+if a0 then
+acc+=dt
+if acc>=T.interval then
+acc=0
+local c=ep(T.autoMode,aM())
+if c and ev(c) then selected=c.key end
+end
+end
+if bY then
+local r=eS(selected)
+if r then
+local ch,my=player.Character,aJ()
+if ch and my then
+ch:PivotTo(r.CFrame*CFrame.new(0,0,T.followDist))
+my.AssemblyLinearVelocity=Vector3.zero
+end
+else
+facc+=dt
+if facc>0.5 then
+facc=0
+local c=ep("Nearest",aM())
+if c then selected=c.key end
+end
+end
+end
+end))
+elseif not a0 and not bY and bu then
+bu:Disconnect()
+bu=nil
+end
+end
+H(p,"Auto teleport")
+bf=Toggle(p,"Auto teleport",false,function(v)
+a0=v acc=0 cV()
+if bh then bh() end
+F("Auto teleport",v and ("Every "..T.interval.."s · "..T.autoMode) or "Stopped",v and "success" or "info")
+end,"Jumps to a target every few seconds",{icon="tp"})
+U(p,"Auto target",{"Nearest","Random","Lowest HP"},T.autoMode,function(v) T.autoMode=v aX() end)
+ah(p,"Interval",1,15,T.interval,function(v) T.interval=v aX() end,{suffix=" s",icon="speed"})
+Toggle(p,"Follow target",false,function(v)
+bY=v facc=0
+if v and not eS(selected) then
+local c=ep("Nearest",aM())
+selected=c and c.key or nil
+end
+cV()
+F("Follow",v and "Following target" or "Stopped",v and "success" or "info")
+end,"Stays next to the selected / nearest player",{icon="user"})
+ah(p,"Follow distance",2,15,T.followDist,function(v) T.followDist=v aX() end,{suffix=" st",icon="scale"})
+H(p,"Floating button")
+local bB=V2(tonumber(O.tpX) or-136,tonumber(O.tpY) or-150)
+local aI=z("CanvasGroup",{
+Name="TPBtn",AP=V2(1,1),Size=UO(92,96),BT=1,
+Visible=T.btn,Parent=aC,
+})
+local fP=z("UIScale",{Scale=T.btnScale,Parent=aI})
+local cl=z("Frame",{Position=UO(10,4),Size=UO(72,80),BT=1,Parent=aI})
+local fo=z("Frame",{Size=UO(72,72),Position=UO(0,9),BC=j.Black,BT=0.6,Parent=cl})
+C(fo,36)
+local eN=z("Frame",{Size=UO(72,72),Position=UO(0,7),BC=j.Accent,Parent=cl})
+C(eN,36)
+local aN=z("Frame",{Size=UO(72,72),BC=j.Accent,Parent=cl})
+C(aN,36)
+R(aN,M(255,255,255),M(150,150,160),90)
+stroke(aN,j.White,0.55,2)
+local f2=stroke(aN,j.Good,1,3)
+local cw=P(aN,"TP",20,j.White,N,dU.XC)
+cw.Position,cw.Size=US(0,0.14),US(1,0.4)
+cw.TextStrokeColor3,cw.TextStrokeTransparency=j.Black,0.7
+local eG=P(aN,"NEAR",11,j.White,FONT_M,dU.XC)
+eG.Position,eG.Size=US(0,0.55),US(1,0.26)
+local fD=z("UIScale",{Parent=cl})
+local gV={Nearest="NEAR",Random="RAND",["Low HP"]="LOW",Back="BACK"}
+bh=function()
+local c=a0 and j.Good or j.Accent
+tw(aN,0.2,{BackgroundColor3=c})
+tw(eN,0.2,{BackgroundColor3=c:Lerp(j.Black,0.5)})
+tw(f2,0.2,{Transparency=a0 and 0.2 or 1})
+eG.Text=a0 and "AUTO" or (gV[T.btnAction] or "NEAR")
+end
+J(function() bh() end)
+local function cK(off)
+local sz=aC.AbsoluteSize
+local cs=96*T.btnScale
+bB=V2(mc(off.X,-mx(sz.X-cs,4),-4),mc(off.Y,-mx(sz.Y-cs,4),-4))
+aI.Position=UN(1,bB.X,1,bB.Y)
+end
+cK(bB)
+local eq=0
+local function dF()
+eq+=1
+local g=eq
+tw(aI,0.2,{GroupTransparency=0})
+task.delay(3,function()
+if g==eq and not a0 then tw(aI,0.6,{GroupTransparency=0.45}) end
+end)
+end
+dF()
+local function e8()
+local a=T.btnAction
+if a=="Back" then
+if ca and cN(ca) then F("Teleport","Returned to previous spot","success")
+else F("Teleport","No previous position","warn") end
+else
+go(a=="Low HP" and "Lowest HP" or a,a)
+end
+end
+local pr={input=nil,start=nil,off=nil,moved=false,t0=0}
+local gq=z("TextButton",{Size=UO(72,80),BT=1,Text="",AutoButtonColor=false,ZIndex=10,Parent=cl})
+gq.InputBegan:Connect(function(input)
+if input.UserInputType==dU.TH or input.UserInputType==dU.M1 then
+dF()
+pr.input,pr.start,pr.off,pr.moved,pr.t0=input,input.Position,bB,false,os.clock()
+tw(aN,0.06,{Position=UO(0,5)})
+end
+end)
+Q(dU.IS.InputChanged:Connect(function(input)
+if not pr.input then return end
+local t=input.UserInputType
+if t==dU.MM or (t==dU.TH and input==pr.input) then
+local d=V2(input.Position.X-pr.start.X,input.Position.Y-pr.start.Y)
+if not pr.moved and d.Magnitude>14 then pr.moved=true end
+if pr.moved then dF() cK(pr.off+d) end
+end
+end))
+Q(dU.IS.InputEnded:Connect(function(input)
+if not pr.input then return end
+local e7=input==pr.input or (input.UserInputType==dU.M1 and pr.input.UserInputType==dU.M1)
+if not e7 then return end
+tw(aN,0.3,{Position=UO(0,0)},dU.EB)
+if pr.moved then
+O.tpX,O.tpY=bB.X,bB.Y
+W()
+elseif os.clock()-pr.t0>0.6 then
+if bf then bf.Set(not bf.Get()) end
+else
+e8()
+fD.Scale=1.14
+tw(fD,0.35,{Scale=1},dU.EB)
+end
+pr.input=nil
+end))
+Toggle(p,"TP button",T.btn,function(v) T.btn=v aX() aI.Visible=v end,"Tap = teleport  |  Hold = auto teleport",{icon="tp"})
+U(p,"Button action",{"Nearest","Random","Low HP","Back"},T.btnAction,function(v) T.btnAction=v aX() bh() end)
+ah(p,"Button size",0.7,1.5,T.btnScale,function(v) T.btnScale=v fP.Scale=v aX() cK(bB) end,{step=0.05,decimals=2,icon="scale"})
+bh()
+H(p,"Options")
+U(p,"Arrive position",{"Behind","Above","On target"},T.place,function(v) T.place=v aX() end)
+Toggle(p,"Skip teammates",T.skipTeam,function(v) T.skipTeam=v aX() I() end)
+Toggle(p,"Include NPCs",T.npcs,function(v) T.npcs=v aX() I() end,"Adds humanoid NPCs to targets")
+H(p,"Utilities")
+V(p,{
+{Text="Save spot",IconKey="save",Callback=function()
+local my=aJ()
+if my then c7=my.CFrame F("Teleport","Position saved","success") end
+end},
+{Text="Load spot",IconKey="pin",Callback=function()
+if c7 and cN(c7) then F("Teleport","Teleported to saved spot","success")
+else F("Teleport","No saved position","warn") end
+end},
+})
+V(p,{
+{Text="Spawn",IconKey="home",Callback=function()
+local sp=player.RespawnLocation
+if not sp then
+for _,d in ipairs(Workspace:GetDescendants()) do
+if d:IsA("SpawnLocation") and d.Enabled then sp=d break end
+end
+end
+if sp and cN(sp.CFrame+Vector3.new(0,5,0)) then F("Teleport","Teleported to spawn","success")
+else F("Teleport","No spawn found","warn") end
+end},
+{Text="Blink",IconKey="speed",Callback=function()
+local my,c=aJ(),ck()
+if not (my and c) then return end
+local dN=c.CFrame.LookVector
+local dJ=Vector3.new(dN.X,0,dN.Z)
+if dJ.Magnitude>0.01 then cN(my.CFrame+dJ.Unit*T.blink) end
+end},
+})
+ah(p,"Blink distance",5,150,T.blink,function(v) T.blink=v aX() end,{suffix=" st",icon="jump"})
+local eH=false
+local rp=RaycastParams.new()
+rp.FilterType=dU.e4
+local function fA(gB)
+local ch,my=player.Character,aJ()
+if not (ch and my) then return end
+rp.FilterDescendantsInstances={ch}
+local a9=Workspace:Raycast(gB.Origin,gB.Direction*2000,rp)
+if a9 then cN(CFrame.new(a9.Position+Vector3.new(0,3.5,0))*my.CFrame.Rotation) end
+end
+Q(dU.IS.TouchTapInWorld:Connect(function(aQ,af)
+if eH and not af then
+local c=ck()
+if c then fA(c:ScreenPointToRay(aQ.X,aQ.Y)) end
+end
+end))
+Q(dU.IS.InputBegan:Connect(function(input,af)
+if eH and not af and input.UserInputType==dU.M1
+and dU.IS:IsKeyDown(Enum.KeyCode.LeftControl) then
+local c,m=ck(),dU.IS:GetMouseLocation()
+if c then fA(c:ViewportPointToRay(m.X,m.Y)) end
+end
+end))
+Toggle(p,"Tap to teleport",false,function(v)
+eH=v
+F("Tap teleport",v and "Tap the ground to teleport" or "Off",v and "success" or "info")
+end,"Tap the world to go there (PC: Ctrl + click)",{icon="pin"})
+end)
+local function E(page,key,text,aS,fx)
+Bound[key]=Toggle(page,text,B[key],function(v)
+B[key]=v
+if fx then fx(v) end
+ac()
+end,aS)
+end
+local function aR(page,key,text,min,max,step,dec)
+Bound[key]=ah(page,text,min,max,B[key],function(v)
+B[key]=v ac()
+end,{step=step,decimals=dec})
+end
+do
+local p=aO.Home
+dU.P(60,"LOADING HOME MODULE")
+H(p,"Live status")
+Live.fps=a1(p,"FPS","—",j.Good,"fps")
+Live.ping=a1(p,"Ping","—",j.Good,"ping")
+Live.aim=a1(p,"Aim assist","—",j.Sub,"aim")
+cO(p,"Tap the floating <b>AIM</b> button to toggle aim assist. Open the Aim tab for settings.")
+cO(p,"Use the search box above to find <b>any feature</b> in any tab and jump straight to it. Tabs: Player · Fly · Teleport · Spectate · Aim · ESP · Visuals · Performance · Server · Settings.")
+end
+do
+local p=aO.Player
+dU.P(66,"LOADING PLAYER MODULE")
+H(p,"Character")
+ah(p,"WalkSpeed",16,200,mc(al.Walk,16,200),function(v) bi.WalkSpeed=v aq() end,{icon="speed"})
+ah(p,"JumpPower",50,300,mc(al.Jump,50,300),function(v) bi.JumpPower=v aq() end,{icon="jump"})
+Toggle(p,"Infinite jump",false,function(v) fv.infJump=v end,nil,{icon="jump"})
+p=aO.Fly
+-- [v4.9] the small fly panel always starts hidden (enable it with "Fly panel")
+O.flyPanel=false
+H(p,"Fly")
+UI.fly=Toggle(p,"Fly",false,function(v) Fly.set(v) end,"Move with joystick / WASD",{icon="fly"})
+UI.flySpeed=ah(p,"Fly speed",10,300,Fly.speed,function(v) Fly.speed=v Fly.save() Fly.refresh() end,{icon="speed"})
+UI.flyMode=U(p,"Fly mode",{"Camera","Level"},Fly.mode,function(v) Fly.mode=v Fly.save() Fly.refresh() end)
+ah(p,"Fly smoothing",2,20,Fly.accel,function(v) Fly.accel=v Fly.save() end,{icon="smooth"})
+Toggle(p,"Fly tilt",Fly.tilt,function(v) Fly.tilt=v Fly.save() end,"Leans the character while flying")
+Toggle(p,"Fly hotkeys",Fly.keys,function(v) Fly.keys=v Fly.save() end,"F = toggle · E/Space = up · Q/Ctrl = down · Shift = boost")
+Toggle(p,"Fly animation",FlyAnim.enabled,function(v)
+FlyAnim.enabled=v
+O.flyAnim=v
+W()
+if not v then pcall(FlyAnim.stop) elseif Fly.enabled then pcall(FlyAnim.start) end
+end,"Pro flight pose, wing trails and hover motion",{icon="fly"})
+U(p,"Fly style",{"Superman","Wings","Ninja"},FlyAnim.style,function(v)
+FlyAnim.style=v
+O.flyStyle=v
+W()
+end)
+UI.flyPanelT=Toggle(p,"Fly panel",O.flyPanel~=false,function(v) O.flyPanel=v W() Fly.showPanel(v) end,"Small draggable fly menu")
+local gW=V(p,{{Text="Up",IconKey="up"},{Text="Down",IconKey="down"}})
+for i,key in ipairs({"up","down"}) do
+local btn=gW[i].Button
+btn.MouseButton1Down:Connect(function() Fly[key]=true end)
+btn.MouseButton1Up:Connect(function() Fly[key]=false end)
+btn.MouseLeave:Connect(function() Fly[key]=false end)
+end
+end
+do
+local W_,H_=180,120
+local pos=V2(tonumber(O.flyX) or 16,tonumber(O.flyY) or 170)
+local panel=aj(aC,UO(W_,H_),UO(pos.X,pos.Y),14,0.35)
+panel.Name="FlyPanel"
+panel.Active=true
+panel.Visible=O.flyPanel~=false
+local drag=z("Frame",{Size=UN(1,-110,0,30),BT=1,Active=true,Parent=panel})
+local dot=z("Frame",{Size=UO(8,8),Position=UO(12,11),BC=j.Sub,Parent=panel})
+C(dot,4)
+local title=P(panel,"FLY",13,j.Text,N)
+title.Position=UO(26,0)
+title.Size=UO(50,30)
+local function chip(text,x,w,y,h,size)
+local b=z("TextButton",{
+Size=UO(w,h),Position=UO(x,y),BC=j.Face,BT=0.25,Text=text,TextSize=size or 16,Font=N,
+TC=j.Text,AutoButtonColor=false,Parent=panel,
+})
+C(b,9)
+stroke(b,j.White,0.88,1)
+b.MouseEnter:Connect(function() tw(b,0.12,{BackgroundTransparency=0.05}) end)
+b.MouseLeave:Connect(function() tw(b,0.15,{BackgroundTransparency=0.25}) end)
+return b
+end
+local modeB=chip("CAM",W_-82,46,5,20,11)
+local closeB=chip("×",W_-30,22,5,20,15)
+z("Frame",{Size=UN(1,-20,0,1),Position=UO(10,31),BC=j.White,BT=0.9,Parent=panel})
+local powerB=chip("OFF",10,54,38,34,14)
+local minusB=chip("−",70,30,38,34,18)
+local valL=P(panel,"60",15,j.Text,N,dU.XC)
+valL.Position=UO(100,38)
+valL.Size=UO(40,34)
+local plusB=chip("+",140,30,38,34,18)
+local upB=chip("▲",10,50,78,34,15)
+local downB=chip("▼",65,50,78,34,15)
+local boostB=chip("⚡",120,50,78,34,15)
+Fly.refresh=function()
+local on=Fly.enabled
+dot.BackgroundColor3=on and j.Good or j.Sub
+powerB.Text=on and "ON" or "OFF"
+powerB.TextColor3=on and j.Dark or j.Text
+tw(powerB,0.15,{BackgroundColor3=on and j.Good or j.Face})
+valL.Text=tostring(mf(Fly.speed+0.5))
+modeB.Text=(Fly.mode=="Camera") and "CAM" or "LVL"
+modeB.TextColor3=j.Accent
+boostB.TextColor3=Fly.boost and j.Accent or j.Text
+if UI.flyMode then UI.flyMode.Set(Fly.mode) end
+end
+J(function() Fly.refresh() end)
+Fly.showPanel=function(v) panel.Visible=v end
+local function setSpeed(v)
+Fly.speed=mc(v,10,300)
+Fly.save()
+if UI.flySpeed then UI.flySpeed.Set(Fly.speed,true) end
+Fly.refresh()
+end
+powerB.Activated:Connect(function() Fly.set(not Fly.enabled) end)
+minusB.Activated:Connect(function() setSpeed(Fly.speed-10) end)
+plusB.Activated:Connect(function() setSpeed(Fly.speed+10) end)
+modeB.Activated:Connect(function()
+Fly.mode=(Fly.mode=="Camera") and "Level" or "Camera"
+Fly.save()
+Fly.refresh()
+end)
+boostB.Activated:Connect(function() Fly.boost=not Fly.boost Fly.refresh() end)
+closeB.Activated:Connect(function()
+panel.Visible=false
+O.flyPanel=false
+W()
+if UI.flyPanelT then UI.flyPanelT.Set(false,true) end
+end)
+for key,btn in {up=upB,down=downB} do
+btn.MouseButton1Down:Connect(function() Fly[key]=true end)
+btn.MouseButton1Up:Connect(function() Fly[key]=false end)
+btn.MouseLeave:Connect(function() Fly[key]=false end)
+end
+do
+local at,s0,p0
+drag.InputBegan:Connect(function(input)
+if input.UserInputType==dU.M1 or input.UserInputType==dU.TH then
+at,s0,p0=input,input.Position,pos
+end
+end)
+Q(dU.IS.InputChanged:Connect(function(input)
+if at and (input.UserInputType==dU.MM or (input.UserInputType==dU.TH and input==at)) then
+local d=input.Position-s0
+local sz=aC.AbsoluteSize
+pos=V2(mc(p0.X+d.X,0,mx(sz.X-W_,0)),mc(p0.Y+d.Y,0,mx(sz.Y-H_,0)))
+panel.Position=UO(pos.X,pos.Y)
+end
+end))
+Q(dU.IS.InputEnded:Connect(function(input)
+if at and (input==at or (input.UserInputType==dU.M1 and at.UserInputType==dU.M1)) then
+at=nil
+O.flyX,O.flyY=pos.X,pos.Y
+W()
+end
+end))
+end
+end
+do
+local p=aO.Aim
+dU.P(72,"LOADING AIM MODULE")
+H(p,"Main")
+E(p,"Enabled","Aim assist","Master switch (F6)",function(v)
+if v and B.Mode=="Toggle" then A.toggled=true end
+end)
+U(p,"Mode",{"Toggle","Hold","Always","OnTouch"},B.Mode,function(v)
+B.Mode=v
+A.holding=false
+A.toggled=(v=="Toggle" and B.StartOn)
+ac()
+F("Mode",bb[v],"info")
+end)
+U(p,"Aim part",{"Head","Torso","Smart"},B.AimPart,function(v) B.AimPart=v ac() end)
+H(p,"Presets")
+local c6={}
+for _,n in ipairs({"SOFT","BALANCED","STRONG","ULTRA"}) do
+table.insert(c6,{Text=n,TextSize=11,Callback=function()
+for k,v in ct[n] do B[k]=v av(k) end
+ac()
+F("Preset",n,"success")
+end})
+end
+V(p,c6)
+H(p,"Feel")
+aR(p,"FOV","FOV radius",40,400,5,0)
+aR(p,"Strength","Strength",0.1,1,0.05,2)
+aR(p,"Smoothing","Smoothing",2,40,1,0)
+aR(p,"Stability","Stability",0,1,0.05,2)
+E(p,"YieldInput","Yield to my input","Eases the assist while you steer the camera yourself")
+aR(p,"Deadzone","Deadzone",0,5,0.05,2)
+aR(p,"EngageTime","Engage time",0,0.6,0.02,2)
+aR(p,"Magnetism","Magnetism",0,1.5,0.05,2)
+aR(p,"MaxDistance","Max distance",50,1000,10,0)
+H(p,"Targeting")
+E(p,"TeamCheck","Team check")
+E(p,"IgnoreDead","Ignore dead","Skips players that are dead or respawning")
+E(p,"WallCheck","Wall check")
+E(p,"IncludeNPCs","Include NPCs")
+E(p,"Sticky","Sticky target")
+U(p,"Priority",{"Smart","Crosshair","Distance","Health"},B.Priority,function(v) B.Priority=v ac() end)
+E(p,"Prediction","Prediction (lead)","Leads moving targets")
+aR(p,"ProjectileSpeed","Projectile speed",50,2000,10,0)
+H(p,"Visuals")
+E(p,"ShowFOV","Show FOV circle")
+E(p,"ShowMarker","Show target marker")
+E(p,"ShowButton","Show AIM button",nil,function() aA() end)
+E(p,"Debug","Debug text")
+end
+do
+local p=aO.ESP
+dU.P(78,"LOADING ESP MODULE")
+H(p,"ESP")
+E(p,"ESP","Enable ESP")
+E(p,"ESPBoxes","Boxes")
+E(p,"ESPCorners","Corner boxes","Cleaner corner-style boxes")
+E(p,"ESPSkeleton","Skeleton")
+E(p,"ESPHeadDot","Head dot")
+E(p,"ESPArrows","Off-screen arrows","Arrow at the screen edge pointing to players outside your view")
+E(p,"ESPHealthText","Health number")
+E(p,"ESPTool","Held tool")
+E(p,"ESPTracers","Tracers")
+E(p,"ESPHighlight","Highlight (chams)")
+E(p,"ESPNames","Names")
+E(p,"ESPHealth","Health bar")
+E(p,"ESPDistance","Distance")
+E(p,"ESPVisible","Visibility colours","Green = visible, red = behind a wall")
+E(p,"ESPTeamColors","Team colours","Used when visibility colours are off")
+E(p,"ESPNPCs","NPCs")
+E(p,"ESPShowTeammates","Show teammates")
+U(p,"Tracer origin",{"Bottom","Center","Top"},B.ESPTracerFrom,function(v) B.ESPTracerFrom=v ac() end)
+aR(p,"ESPMaxDistance","ESP distance",100,3000,50,0)
+end
+aB(function()
+local pPlayer,pTele,pSpec,pVis,pPerf,pServer=aO.Player,aO.Teleport,aO.Spectate,aO.Visuals,aO.Performance,aO.Server
+local p=pServer
+dU.P(54,"LOADING TOOLS MODULE")
+local T=(type(O.tools)=="table") and O.tools or {}
+O.tools=T
+local function sv() W() end
+local function none() return D.lang=="ar" and "لا أحد" or "none" end
+local function clip(text)
+local fn=setclipboard or toclipboard
+if fn then
+pcall(fn,text)
+F("Clipboard","Copied","success")
+else
+F("Clipboard","Clipboard not supported","warn")
+end
+end
+-- Protection
+H(p,"Protection")
+local VU=nil
+pcall(function() VU=game:GetService("VirtualUser") end)
+local afkConn
+local function setAfk(v)
+if v then
+if afkConn then return end
+afkConn=Q(player.Idled:Connect(function()
+if VU then pcall(function() VU:CaptureController() VU:ClickButton2(Vector2.new()) end) end
+end))
+elseif afkConn then
+afkConn:Disconnect()
+afkConn=nil
+end
+end
+Toggle(p,"Anti-AFK",T.afk==true,function(v)
+T.afk=v setAfk(v) sv()
+F("Anti-AFK",v and "Started" or "Stopped",v and "success" or "info")
+end,"Prevents the idle kick (20 min)")
+setAfk(T.afk==true)
+-- Lighting state
+local L0={
+Brightness=Lighting.Brightness,GlobalShadows=Lighting.GlobalShadows,Ambient=Lighting.Ambient,
+OutdoorAmbient=Lighting.OutdoorAmbient,FogEnd=Lighting.FogEnd,FogStart=Lighting.FogStart,ClockTime=Lighting.ClockTime,
+}
+local fbOn,nfOn,fxOn=false,false,false
+local function applyLight()
+if fbOn then
+Lighting.Brightness=2
+Lighting.Ambient=M(178,178,178)
+Lighting.OutdoorAmbient=M(178,178,178)
+else
+Lighting.Brightness=L0.Brightness
+Lighting.Ambient=L0.Ambient
+Lighting.OutdoorAmbient=L0.OutdoorAmbient
+end
+if fbOn or fxOn then Lighting.GlobalShadows=false else Lighting.GlobalShadows=L0.GlobalShadows end
+if nfOn then
+Lighting.FogEnd=1e6
+Lighting.FogStart=1e5
+else
+Lighting.FogEnd=L0.FogEnd
+Lighting.FogStart=L0.FogStart
+end
+end
+-- Performance
+p=pPerf
+H(p,"Performance")
+local saved,fxToken={},0
+local q0=nil
+pcall(function() q0=settings().Rendering.QualityLevel end)
+local function boost(v)
+fxOn=v
+fxToken+=1
+local tk=fxToken
+if v then
+pcall(function() settings().Rendering.QualityLevel=Enum.QualityLevel.Level01 end)
+task.spawn(function()
+for _,d in ipairs(Lighting:GetChildren()) do
+if d:IsA("PostEffect") and d.Name~="RSB_Blur" and d.Enabled then
+saved[#saved+1]={d,true}
+d.Enabled=false
+end
+end
+local n=0
+for _,d in ipairs(Workspace:GetDescendants()) do
+if tk~=fxToken then return end
+if d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") then
+if d.Enabled then
+saved[#saved+1]={d,true}
+d.Enabled=false
+end
+end
+n+=1
+if n%500==0 then task.wait() end
+end
+end)
+else
+for i=#saved,1,-1 do
+local e=saved[i]
+if e[1].Parent then e[1].Enabled=e[2] end
+saved[i]=nil
+end
+if q0 then pcall(function() settings().Rendering.QualityLevel=q0 end) end
+end
+applyLight()
+end
+Toggle(p,"FPS boost",false,function(v)
+boost(v)
+F("FPS boost",v and "Started" or "Stopped",v and "success" or "info")
+end,"Disables shadows, particles and post effects")
+if setfpscap then
+if tonumber(T.fps) then pcall(setfpscap,T.fps) end
+ah(p,"FPS cap",30,240,mc(tonumber(T.fps) or 60,30,240),function(v)
+T.fps=v
+pcall(setfpscap,v)
+sv()
+end,{step=10,suffix=" fps",icon="stopwatch"})
+end
+-- Lighting
+p=pVis
+H(p,"Lighting")
+Toggle(p,"Fullbright",false,function(v) fbOn=v applyLight() end,"Removes darkness")
+Toggle(p,"No fog",false,function(v) nfOn=v applyLight() end)
+local timeSl=ah(p,"Time of day",0,24,mc(L0.ClockTime,0,24),function(v) Lighting.ClockTime=v end,{step=0.5,decimals=1,suffix=" h",icon="clock"})
+ah(p,"Field of view",40,120,mc(al.FOV,40,120),function(v) local c=ck() if c then c.FieldOfView=v end end,{icon="camera"})
+-- Movement
+p=pPlayer
+H(p,"Movement")
+local nc,ncOrig,ncConn=false,{},nil
+local function noclip(v)
+nc=v
+if v then
+if ncConn then return end
+ncConn=Q(dU.RS.Stepped:Connect(function()
+local ch=player.Character
+if not ch then return end
+for _,d in ipairs(ch:GetDescendants()) do
+if d:IsA("BasePart") and d.CanCollide then
+ncOrig[d]=true
+d.CanCollide=false
+end
+end
+end))
+else
+if ncConn then ncConn:Disconnect() ncConn=nil end
+for part in pairs(ncOrig) do
+if part.Parent then part.CanCollide=true end
+end
+table.clear(ncOrig)
+end
+end
+Toggle(p,"Noclip",false,function(v) noclip(v) end,"Walk through walls")
+local gravSl=ah(p,"Gravity",20,300,mc(mf(Workspace.Gravity+0.5),20,300),function(v) Workspace.Gravity=v end,{icon="jump"})
+V(p,{{Text="Reset gravity",IconKey="undo",Callback=function()
+Workspace.Gravity=al.Gravity
+gravSl.Set(mc(mf(al.Gravity+0.5),20,300),true)
+end}},58)
+-- Spectate
+p=pSpec
+H(p,"Spectate")
+local spec=nil
+local specLbl=a1(p,"Spectating",none(),j.Sub,"esp")
+local function specSet(plr)
+local cam=ck()
+if not cam then return end
+if plr and plr.Character and plr.Character:FindFirstChildOfClass("Humanoid") then
+spec=plr
+cam.CameraSubject=plr.Character:FindFirstChildOfClass("Humanoid")
+specLbl.Set(plr.DisplayName,j.Accent)
+else
+spec=nil
+local h=ag()
+if h then cam.CameraSubject=h end
+specLbl.Set(none(),j.Sub)
+end
+end
+local function others()
+local t={}
+for _,pl in ipairs(Players:GetPlayers()) do
+if pl~=player then t[#t+1]=pl end
+end
+table.sort(t,function(x,y) return x.Name<y.Name end)
+return t
+end
+local function cycle(d)
+local t=others()
+if #t==0 then F("Spectate","No other players","warn") return end
+local i=table.find(t,spec) or (d>0 and 0 or 1)
+i=((i-1+d)%#t)+1
+specSet(t[i])
+end
+dg(p,"Spectate","name…","",function(text,eC)
+if not eC or text=="" then return end
+local q=text:lower()
+for _,pl in ipairs(Players:GetPlayers()) do
+if pl~=player and (pl.Name:lower():find(q,1,true) or pl.DisplayName:lower():find(q,1,true)) then
+specSet(pl)
+return
+end
+end
+F("Spectate","Player not found","warn")
+end)
+V(p,{
+{Text="Prev",IconKey="undo",Callback=function() cycle(-1) end},
+{Text="Next",IconKey="follow",Callback=function() cycle(1) end},
+{Text="Stop",IconKey="close",Callback=function() specSet(nil) end},
+})
+task.spawn(function()
+while dn do
+task.wait(0.6)
+if spec then
+local cam=ck()
+local h=spec.Character and spec.Character:FindFirstChildOfClass("Humanoid")
+if not spec.Parent then specSet(nil)
+elseif cam and h and cam.CameraSubject~=h then cam.CameraSubject=h end
+end
+end
+end)
+-- Target
+do
+local p=aO.Target
+H(p,"Players")
+local TG={sel=nil,mode=nil,ang=0,height=2.4,radius=8,speed=1.4,filter="",flinging=false,flingStop=false,hl=nil,hlOn=false,view=false,aimOnly=false}
+local rowsBy={}
+local tg={}
+local lblSel=a1(p,"Selected",none(),j.Sub,"team")
+local lblDist=a1(p,"Distance","—",j.Sub,"speed")
+local lblHp=a1(p,"Health","—",j.Sub,"user")
+local searchBox=dg(p,"Search player","name…","",function() end,nil,"search")
+local wbox=aj(p.scroll,UN(1,0,0,0),nil,14,0.55)
+wbox.AutomaticSize=dU.e3
+wbox.LayoutOrder=p.nextOrder()
+table.insert(p.rows,{frame=wbox,name="players list target avatar",title="Players"})
+z("UIPadding",{PaddingTop=UD(0,8),PaddingBottom=UD(0,8),PaddingLeft=UD(0,8),PaddingRight=UD(0,8),Parent=wbox})
+local holder=z("Frame",{Size=UN(1,0,0,0),AutomaticSize=dU.e3,BT=1,Parent=wbox})
+z("UIListLayout",{Padding=UD(0,6),SortOrder=dU.e1,Parent=holder})
+local empty=P(holder,"No other players",13,j.Sub,bN,dU.XC)
+empty.Size=UN(1,0,0,36)
+empty.LayoutOrder=100000
+local function selPlr()
+local pl=TG.sel
+if pl and pl.Parent then return pl end
+return nil
+end
+local function needSel()
+local pl=selPlr()
+if not pl then F("Target","Select a player first","warn") end
+return pl
+end
+local function tgRoot(pl)
+local c=pl and pl.Character
+return c and (c:FindFirstChild("HumanoidRootPart") or c.PrimaryPart)
+end
+local function setMode(m)
+if TG.mode=="sit" and m~="sit" then
+local h=ag()
+if h then h.Sit=false end
+end
+TG.mode=m
+if tg.sit then
+tg.sit.Set(m=="sit",true)
+tg.orbit.Set(m=="orbit",true)
+tg.follow.Set(m=="follow",true)
+end
+end
+local function setView(on)
+local was=TG.view
+TG.view=on
+if on then
+local pl=selPlr()
+if pl then specSet(pl) else TG.view=false end
+elseif was then
+specSet(nil)
+end
+if tg.view then tg.view.Set(TG.view,true) end
+end
+local function setHl(on)
+TG.hlOn=on
+if TG.hl then pcall(function() TG.hl:Destroy() end) TG.hl=nil end
+local pl=selPlr()
+if on and pl and pl.Character then
+TG.hl=z("Highlight",{Adornee=pl.Character,FillColor=j.Accent,FillTransparency=0.45,OutlineColor=j.White,OutlineTransparency=0,DepthMode=Enum.HighlightDepthMode.AlwaysOnTop,Parent=pl.Character})
+end
+end
+local function syncAim()
+A.forced=TG.aimOnly and selPlr() or nil
+end
+local function refreshSel()
+for pl,e in rowsBy do
+local on=(pl==TG.sel)
+tw(e.st,0.15,{Transparency=on and 0 or 1})
+e.row.BackgroundTransparency=on and 0.25 or 0.45
+end
+local pl=selPlr()
+lblSel.Set(pl and pl.DisplayName or none(),pl and j.Accent or j.Sub)
+if not pl then
+lblDist.Set("—",j.Sub)
+lblHp.Set("—",j.Sub)
+end
+end
+local function choose(pl)
+TG.sel=pl
+refreshSel()
+if TG.view and pl then specSet(pl) end
+if TG.view and not pl then setView(false) end
+setHl(TG.hlOn)
+syncAim()
+if not pl then setMode(nil) end
+end
+local function rebuildList()
+for _,e in rowsBy do pcall(function() e.row:Destroy() end) end
+table.clear(rowsBy)
+local f=TG.filter:lower()
+local list={}
+for _,pl in ipairs(Players:GetPlayers()) do
+if pl~=player and (f=="" or pl.Name:lower():find(f,1,true) or pl.DisplayName:lower():find(f,1,true)) then
+list[#list+1]=pl
+end
+end
+table.sort(list,function(a,b) return a.DisplayName:lower()<b.DisplayName:lower() end)
+empty.Visible=#list==0
+if TG.sel and not TG.sel.Parent then choose(nil) end
+for i,pl in ipairs(list) do
+local r=z("TextButton",{Size=UN(1,0,0,54),BC=j.Face,BT=0.45,Text="",AutoButtonColor=false,LayoutOrder=i,Parent=holder})
+C(r,12)
+local st=z("UIStroke",{Color=j.Accent,Thickness=2,Transparency=1,ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Parent=r})
+local av=z("ImageLabel",{Position=UO(8,6),Size=UO(42,42),BC=j.Dark,BT=0,Image="rbxthumb://type=AvatarHeadShot&id="..pl.UserId.."&w=150&h=150",Parent=r})
+C(av,21)
+local nm=P(r,pl.DisplayName,14,j.Text,N,dU.XL)
+nm.Position=UO(60,8)
+nm.Size=UN(1,-150,0,18)
+local sub=P(r,"@"..pl.Name,12,j.Sub,bN,dU.XL)
+sub.Position=UO(60,28)
+sub.Size=UN(1,-150,0,16)
+local ds=P(r,"",12,j.Sub,FONT_M,dU.XR)
+ds.AnchorPoint=V2(1,0.5)
+ds.Position=UN(1,-10,0.5,0)
+ds.Size=UO(80,16)
+r.Activated:Connect(function()
+if TG.sel==pl then choose(nil) else choose(pl) end
+end)
+task.spawn(function()
+task.wait(2.5)
+if av.Parent and not av.IsLoaded then
+local ok,img=pcall(function()
+return Players:GetUserThumbnailAsync(pl.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100)
+end)
+if ok and av.Parent then av.Image=img end
+end
+end)
+rowsBy[pl]={row=r,st=st,ds=ds}
+end
+refreshSel()
+end
+if searchBox then
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+TG.filter=searchBox.Text
+rebuildList()
+end)
+end
+rebuildList()
+Q(Players.PlayerAdded:Connect(function() task.wait(0.3) rebuildList() end))
+Q(Players.PlayerRemoving:Connect(function(pl)
+task.defer(function()
+if TG.sel==pl then
+setMode(nil)
+setView(false)
+choose(nil)
+end
+rebuildList()
+end)
+end))
+-- follow / sit / orbit driver
+Q(RunService.Heartbeat:Connect(function(dt)
+local mode=TG.mode
+if not mode then return end
+local pl=selPlr()
+local tr=tgRoot(pl)
+local my=aJ()
+local ch=player.Character
+if not (tr and my and ch) then return end
+local hum=ch:FindFirstChildOfClass("Humanoid")
+if hum and hum.Health<=0 then return end
+if mode=="sit" then
+local head=pl.Character:FindFirstChild("Head") or tr
+my.CFrame=CFrame.new(head.Position+Vector3.new(0,TG.height,0))*(tr.CFrame-tr.CFrame.Position)
+if hum then hum.Sit=true end
+elseif mode=="orbit" then
+TG.ang+=dt*TG.speed
+local c=tr.Position
+local pos=c+Vector3.new(math.cos(TG.ang)*TG.radius,1.5,math.sin(TG.ang)*TG.radius)
+my.CFrame=CFrame.lookAt(pos,Vector3.new(c.X,pos.Y,c.Z))
+elseif mode=="follow" then
+my.CFrame=tr.CFrame*CFrame.new(0,0,TG.radius*0.4+2)
+end
+my.AssemblyLinearVelocity=Vector3.zero
+my.AssemblyAngularVelocity=Vector3.zero
+end))
+local function doFling(pl)
+if TG.flinging then return end
+local my,ch=aJ(),player.Character
+local tr=tgRoot(pl)
+if not (my and ch and tr) then F("Target","Player not available","warn") return end
+setMode(nil)
+TG.flinging=true
+TG.flingStop=false
+local home=my.CFrame
+local saved={}
+for _,d in ch:GetDescendants() do
+if d:IsA("BasePart") then
+saved[d]=d.CustomPhysicalProperties
+d.CustomPhysicalProperties=PhysicalProperties.new(100,0.3,0.5)
+end
+end
+local bt=Instance.new("BodyThrust")
+bt.Force=Vector3.new(9e5,9e5,9e5)
+bt.Location=Vector3.zero
+bt.Parent=my
+local cam=ck()
+local hTarget=pl.Character and pl.Character:FindFirstChildOfClass("Humanoid")
+if cam and hTarget then cam.CameraSubject=hTarget end
+local t0=os.clock()
+local k=0
+local conn
+local function finish()
+if conn then conn:Disconnect() conn=nil end
+pcall(function() bt:Destroy() end)
+for d,pp in saved do pcall(function() d.CustomPhysicalProperties=pp end) end
+local myr=aJ()
+if myr then
+myr.AssemblyLinearVelocity=Vector3.zero
+myr.AssemblyAngularVelocity=Vector3.zero
+myr.CFrame=home
+end
+local c2=ck()
+local h2=ag()
+if c2 and h2 and not TG.view then c2.CameraSubject=h2 end
+TG.flinging=false
+end
+local offs={Vector3.new(0,1.5,0),Vector3.new(0,-1.5,0),Vector3.new(0,0,1.5),Vector3.new(0,0,-1.5)}
+conn=RunService.Heartbeat:Connect(function()
+local myr=aJ()
+local tgtR=tgRoot(pl)
+if TG.flingStop or not myr or not tgtR or not tgtR.Parent or os.clock()-t0>3.2 then
+finish()
+return
+end
+k+=1
+local vel=tgtR.AssemblyLinearVelocity
+myr.CFrame=CFrame.new(tgtR.Position+offs[k%4+1]+vel*0.12)*CFrame.Angles(math.rad(k*37),0,0)
+myr.AssemblyLinearVelocity=Vector3.new(9e7,9e8,9e7)
+myr.AssemblyAngularVelocity=Vector3.new(9e8,9e8,9e8)
+end)
+end
+H(p,"Actions")
+V(p,{
+{Text="Teleport",IconKey="tp",Callback=function()
+local pl=needSel()
+if not pl then return end
+local tr=tgRoot(pl)
+local ch,my=player.Character,aJ()
+if tr and ch and my then
+ch:PivotTo(tr.CFrame*CFrame.new(0,0,3))
+my.AssemblyLinearVelocity=Vector3.zero
+F("Teleport","→ "..pl.DisplayName,"success")
+end
+end},
+{Text="Copy name",IconKey="code",Callback=function()
+local pl=needSel()
+if pl then clip(pl.Name) end
+end},
+{Text="Copy ID",IconKey="code",Callback=function()
+local pl=needSel()
+if pl then clip(tostring(pl.UserId)) end
+end},
+})
+tg.view=Toggle(p,"View player",false,function(v)
+if v then
+if not needSel() then tg.view.Set(false,true) return end
+setView(true)
+else
+setView(false)
+end
+end,"Camera follows the selected player",{icon="spectate"})
+tg.sit=Toggle(p,"Sit on head",false,function(v)
+if v then
+if not needSel() then tg.sit.Set(false,true) return end
+setMode("sit")
+elseif TG.mode=="sit" then
+setMode(nil)
+end
+end,"Stays seated above the player's head",{icon="fly"})
+tg.orbit=Toggle(p,"Orbit around",false,function(v)
+if v then
+if not needSel() then tg.orbit.Set(false,true) return end
+setMode("orbit")
+elseif TG.mode=="orbit" then
+setMode(nil)
+end
+end,"Circles around the selected player",{icon="origin"})
+tg.follow=Toggle(p,"Follow behind",false,function(v)
+if v then
+if not needSel() then tg.follow.Set(false,true) return end
+setMode("follow")
+elseif TG.mode=="follow" then
+setMode(nil)
+end
+end,"Sticks right behind the selected player",{icon="follow"})
+ah(p,"Head height",0.5,6,TG.height,function(v) TG.height=v end,{step=0.1,decimals=1,icon="up"})
+ah(p,"Orbit radius",3,30,TG.radius,function(v) TG.radius=v end,{step=1,decimals=0,icon="scale"})
+ah(p,"Orbit speed",0.2,6,TG.speed,function(v) TG.speed=v end,{step=0.1,decimals=1,icon="speed"})
+Toggle(p,"Highlight player",false,function(v)
+if v and not needSel() then return end
+setHl(v)
+end,"Glowing outline through walls",{icon="chams"})
+Toggle(p,"Aim at him only",false,function(v)
+TG.aimOnly=v
+syncAim()
+if v and not selPlr() then F("Target","Select a player first","warn") end
+end,"Aim assist only locks onto the selected player",{icon="aim"})
+V(p,{
+{Text="Fling",IconKey="aoe",Variant="danger",Callback=function()
+local pl=needSel()
+if pl then doFling(pl) end
+end},
+{Text="Stop",IconKey="close",Callback=function()
+TG.flingStop=true
+setMode(nil)
+setView(false)
+end},
+})
+task.spawn(function()
+while dn do
+task.wait(0.6)
+local pl=selPlr()
+if TG.hl and pl and pl.Character and TG.hl.Adornee~=pl.Character then setHl(true) end
+if TG.aimOnly then syncAim() end
+if D.currentTab=="Target" and D.open then
+local myr=aJ()
+for q,e in rowsBy do
+local tr=tgRoot(q)
+e.ds.Text=(myr and tr) and (mf((tr.Position-myr.Position).Magnitude+0.5).." st") or ""
+end
+if pl then
+local tr=tgRoot(pl)
+local hum=pl.Character and pl.Character:FindFirstChildOfClass("Humanoid")
+if tr and myr then lblDist.Set(mf((tr.Position-myr.Position).Magnitude+0.5).." st",j.Sub) end
+if hum then
+local frac=hum.MaxHealth>0 and mc(hum.Health/hum.MaxHealth,0,1) or 1
+lblHp.Set(mf(hum.Health+0.5).." / "..mf(hum.MaxHealth+0.5),j.Bad:Lerp(j.Good,frac))
+end
+end
+end
+end
+end)
+end
+-- Waypoints
+p=pTele
+H(p,"Waypoints")
+local pid=tostring(game.PlaceId)
+if type(O.wp)~="table" then O.wp={} end
+if type(O.wp[pid])~="table" then O.wp[pid]={} end
+local WP=O.wp[pid]
+local wpName=""
+dg(p,"Waypoint name","name…","",function(text) wpName=text end)
+local wbox=aj(p.scroll,UN(1,0,0,0),nil,14,0.55)
+wbox.AutomaticSize=dU.e3
+wbox.LayoutOrder=p.nextOrder()
+table.insert(p.rows,{frame=wbox,name="waypoints list saved places",title="Waypoints"})
+z("UIPadding",{PaddingTop=UD(0,8),PaddingBottom=UD(0,8),PaddingLeft=UD(0,8),PaddingRight=UD(0,8),Parent=wbox})
+local holder=z("Frame",{Size=UN(1,0,0,0),AutomaticSize=dU.e3,BT=1,Parent=wbox})
+z("UIListLayout",{Padding=UD(0,6),SortOrder=dU.e1,Parent=holder})
+local empty=P(holder,"No waypoints saved",13,j.Sub,bN,dU.XC)
+empty.Size=UN(1,0,0,36)
+empty.LayoutOrder=100000
+local wRows={}
+local function rebuild()
+for _,r in wRows do r:Destroy() end
+table.clear(wRows)
+empty.Visible=#WP==0
+for i,w in ipairs(WP) do
+local r=z("Frame",{Size=UN(1,0,0,44),BC=j.Face,BT=0.45,LayoutOrder=i,Parent=holder})
+C(r,10)
+local go=z("TextButton",{Size=UN(1,-52,1,0),BT=1,Text="",TextSize=14,Font=N,TC=j.Text,TextXAlignment=dU.XL,AutoButtonColor=false,Parent=r})
+go.Text=tostring(w.n)
+z("UIPadding",{PaddingLeft=UD(0,12),Parent=go})
+local del=z("TextButton",{AP=V2(1,0.5),Position=UN(1,-6,0.5,0),Size=UO(36,32),BC=j.Bad,BT=0.6,Text="",TextSize=18,Font=N,TC=j.White,AutoButtonColor=false,Parent=r})
+del.Text="×"
+C(del,8)
+go.Activated:Connect(function()
+local ch,my=player.Character,aJ()
+if ch and my then
+ch:PivotTo(CFrame.new(w.x,w.y,w.z))
+my.AssemblyLinearVelocity=Vector3.zero
+F("Teleport","→ "..tostring(w.n),"success")
+end
+end)
+del.Activated:Connect(function()
+table.remove(WP,i)
+sv()
+rebuild()
+end)
+wRows[#wRows+1]=r
+end
+end
+rebuild()
+V(p,{
+{Text="Save here",IconKey="pin",Callback=function()
+local my=aJ()
+if not my then return end
+if #WP>=30 then F("Waypoints","Limit reached (30)","warn") return end
+local pos=my.Position
+local name=wpName:sub(1,24)
+if name=="" then name="WP "..(#WP+1) end
+WP[#WP+1]={n=name,x=pos.X,y=pos.Y+3,z=pos.Z}
+sv()
+rebuild()
+F("Waypoints","Waypoint saved","success")
+end},
+{Text="Clear all",IconKey="close",Variant="danger",Callback=function()
+table.clear(WP)
+sv()
+rebuild()
+end},
+})
+-- Server
+p=pServer
+H(p,"Server")
+local infoPl=a1(p,"Server players",#Players:GetPlayers().."/"..Players.MaxPlayers,j.Sub,"team")
+a1(p,"Place ID",tostring(game.PlaceId),j.Sub,"code")
+local function servers(sort)
+local url=string.format("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=%s&limit=100",game.PlaceId,sort)
+local ok,res=pcall(function() return HttpService:JSONDecode(game:HttpGet(url)) end)
+if not ok or type(res)~="table" or type(res.data)~="table" then return nil end
+local out={}
+for _,x in ipairs(res.data) do
+if x.id~=game.JobId and x.playing and x.maxPlayers and x.playing<x.maxPlayers then out[#out+1]=x end
+end
+return out
+end
+local function hop(sort,random)
+F("Server","Searching…","info")
+task.spawn(function()
+local l=servers(sort)
+if not l or #l==0 then F("Server","No server found","warn") return end
+local pick=random and l[math.random(#l)] or l[1]
+pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId,pick.id,player) end)
+end)
+end
+V(p,{
+{Text="Server hop",IconKey="shuffle",Callback=function() hop("Desc",true) end},
+{Text="Low-pop server",IconKey="team",Callback=function() hop("Asc",false) end},
+})
+V(p,{
+{Text="Rejoin same server",IconKey="rejoin",Callback=function()
+pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId,game.JobId,player) end)
+end},
+})
+V(p,{
+{Text="Copy place ID",IconKey="code",Callback=function() clip(tostring(game.PlaceId)) end},
+{Text="Copy job ID",IconKey="code",Callback=function() clip(tostring(game.JobId)) end},
+})
+task.spawn(function()
+while dn do
+task.wait(2)
+if D.currentTab=="Tools" and D.open then
+infoPl.Set(#Players:GetPlayers().."/"..Players.MaxPlayers,j.Sub)
+end
+end
+end)
+D.toolsCleanup=function()
+pcall(setAfk,false)
+pcall(noclip,false)
+pcall(boost,false)
+fbOn,nfOn,fxOn=false,false,false
+pcall(applyLight)
+pcall(function() Lighting.ClockTime=L0.ClockTime end)
+pcall(specSet,nil)
+end
+end)
+D.applyLang=function()
+for _,root in {ek,ay,aC} do
+for _,o in root:GetDescendants() do
+local en=o:GetAttribute("EN")
+if en then o.Text=(D.lang=="ar" and D.TRL[en:lower()]) or en end
+local ep=o:GetAttribute("ENP")
+if ep then o.PlaceholderText=(D.lang=="ar" and D.TRL[ep:lower()]) or ep end
+end
+end
+end
+do
+local p=aO.Settings
+dU.P(83,"LOADING SETTINGS MODULE")
+H(p,"Interface")
+U(p,"Language",{"English","العربية"},D.lang=="ar" and "العربية" or "English",function(v)
+D.lang=(v=="العربية") and "ar" or "en"
+O.lang=D.lang W()
+D.applyLang()
+F("Language",D.lang=="ar" and "تم تغيير اللغة إلى العربية" or "Language set to English","success")
+end)
+local bA={}
+for n in cv do table.insert(bA,n) end
+table.sort(bA)
+dE(p,"Accent colour",bA,O.accent or "Orange",function(v)
+eX(cv[v]) O.accent=v W()
+end)
+local ce={}
+for n in aE do table.insert(ce,n) end
+table.sort(ce)
+dE(p,"Font",ce,ba,function(v) fT(v) O.font=v W() end)
+U(p,"Window size",{"Compact","Normal","Full"},
+({[0.8]="Compact",[0.9]="Normal",[1]="Full"})[D.userScale] or "Full",function(v)
+D.userScale=({Compact=0.8,Normal=0.9,Full=1})[v]
+O.size=v W() ap(true)
+end)
+Toggle(p,"Notifications",D.notifications,function(v) D.notifications=v O.notifications=v W() end)
+U(p,"Notification length",{"Short","Normal","Long"},O.notifLen or "Normal",function(v)
+D.notifDuration=({Short=2.2,Normal=3.5,Long=6})[v]
+O.notifLen=v W()
+end)
+Toggle(p,"Reduce motion",D.reduceMotion,function(v) D.reduceMotion=v O.reduceMotion=v W() end)
+Toggle(p,"Intro animation",O.intro~=false,function(v) O.intro=v W() end,"ASCII number portrait intro on load")
+Toggle(p,"Online icons",O.icons~=false,function(v)
+O.icons=v W()
+F("Online icons","Re-execute the script to apply","info")
+end,"Loads the icon pack from GitHub. Off = built-in emoji icons")
+Toggle(p,"Background blur",O.blur~=false,function(v) O.blur=v W() bR() end,"Blurs the game behind the window")
+dg(p,"Toggle key","RightShift",D.toggleKey.Name,function(text,_,box)
+local ok,kc=pcall(function() return Enum.KeyCode[text] end)
+if ok and kc then
+D.toggleKey=kc O.key=text W()
+F("Toggle key","Set to "..text,"success")
+else
+box.Text=D.toggleKey.Name
+F("Toggle key","Unknown key name","warn")
+end
+end,"Keyboard shortcut to open / close")
+H(p,"Actions")
+V(p,{
+{Text="Respawn",IconKey="respawn",Callback=function()
+local h=ag() if h then h.Health=0 end
+end},
+{Text="Rejoin",IconKey="rejoin",Callback=function()
+pcall(function() TeleportService:Teleport(game.PlaceId,player) end)
+end},
+})
+V(p,{
+{Text="Unload RSB",Variant="danger",IconKey="power",Callback=function()
+Confirm("Unload RSB?","Everything will be removed and restored.","Unload",function() Unload() end,true)
+end},
+})
+end
+local eR=z("BlurEffect",{Name="RSB_Blur",Size=0,Parent=Lighting})
+function bR()
+local bX=D.open and O.blur~=false
+tw(eR,0.4,{Size=bX and 14 or 0})
+end
+local function aT(v)
+if D.intro then return end
+D.open=v
+bR()
+if UI.ring then tw(UI.ring,0.3,{Transparency=v and 0 or 0.4}) end
+if v then
+am.Visible=true
+ap(false)
+bI.Scale=ab*0.9
+bG.GroupTransparency=1
+tw(bI,0.4,{Scale=ab},dU.EB)
+tw(bG,0.3,{GroupTransparency=0})
+else
+tw(bG,0.2,{GroupTransparency=1})
+tw(bI,0.2,{Scale=ab*0.92})
+task.delay(0.22,function() if not D.open then am.Visible=false end end)
+end
+end
+dI("close",12,j.Bad,function() aT(false) end)
+dI("scale",52,j.Sub,function() D.maximized=not D.maximized ap(true) end)
+dI("minus",92,j.Sub,function()
+D.minimized=not D.minimized
+if not D.minimized then main.Visible=true end
+ap(true)
+if D.minimized then
+task.delay(0.35,function() if D.minimized then main.Visible=false end end)
+end
+end)
+local oh=dU.IS.TouchEnabled and 44 or 38
+local ow=mf(oh*2.55)
+bk=z("TextButton",{
+Name="Orb",AP=V2(0.5,0),Size=UO(ow,oh),
+Position=UN(0.5,0,0,bl()+8),BT=1,
+Text="",AutoButtonColor=false,Parent=ek,
+})
+local ou=z("UIScale",{Parent=bk})
+C(z("Frame",{Size=UN(1,0,1,0),Position=UO(0,4),BC=j.Black,BT=0.55,Parent=bk}),oh//2)
+local obd=z("Frame",{Size=US(1,1),BC=j.White,BT=0.03,Parent=bk})
+C(obd,oh//2)
+R(obd,M(66,66,80),M(14,14,20),90)
+UI.ring=stroke(obd,j.Accent,0,2)
+local ocg=R(UI.ring,j.Accent,j.White,0)
+J(function(c) ocg.Color=ColorSequence.new(c,c:Lerp(j.White,0.75)) end)
+z("Frame",{Size=UN(1,-oh,0,1),Position=UO(oh//2,1),BC=j.White,BT=0.75,Parent=obd})
+local oc=z("Frame",{Size=UO(oh-10,oh-10),Position=UO(5,5),BC=j.White,BT=1,Parent=obd})
+C(oc,oh//2)
+local ofp=R(oc,j.Accent,j.Accent,45)
+J(function(c) ofp.Color=ColorSequence.new(c:Lerp(j.White,0.3),c:Lerp(j.Black,0.35)) end)
+dc(oc,oh//2,12)
+local otx=P(obd,dZ,oh>40 and 17 or 15,j.Text,N,dU.XC)
+otx.Position=UO(oh-2,0)
+otx.Size=UO(ow-oh-20,oh)
+UI.dot=z("Frame",{AP=V2(0.5,0.5),Position=UN(1,-14,0.5,0),Size=UO(10,10),BC=j.Sub,Parent=obd})
+C(UI.dot,5)
+stroke(UI.dot,j.Black,0.4,1.5)
+if not D.reduceMotion then
+dU.TS:Create(ocg,TweenInfo.new(4,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,-1),{Rotation=360}):Play()
+end
+bk.MouseEnter:Connect(function() tw(ou,0.15,{Scale=1.06},dU.EB) end)
+bk.MouseLeave:Connect(function() tw(ou,0.2,{Scale=1}) end)
+bk.MouseButton1Down:Connect(function() tw(ou,0.06,{Scale=0.94}) end)
+bk.MouseButton1Up:Connect(function() tw(ou,0.3,{Scale=1},dU.EB) end)
+do
+local ds,dp,moved
+bk.InputBegan:Connect(function(i)
+if i.UserInputType==dU.M1 or i.UserInputType==dU.TH then
+ds,dp,moved=i.Position,bk.Position,false
+i.Changed:Connect(function() if i.UserInputState==Enum.UserInputState.End then ds=nil end end)
+end
+end)
+Q(dU.IS.InputChanged:Connect(function(i)
+if ds and (i.UserInputType==dU.MM or i.UserInputType==dU.TH) then
+local d=i.Position-ds
+if d.Magnitude>8 then moved=true end
+if moved then
+D.dockMoved=true
+bk.Position=UN(dp.X.Scale,dp.X.Offset+d.X,dp.Y.Scale,dp.Y.Offset+d.Y)
+end
+end
+end))
+bk.Activated:Connect(function()
+if moved then moved=false return end
+aT(not D.open)
+end)
+end
+Q(dU.IS.InputBegan:Connect(function(input,af)
+if not af and input.KeyCode==D.toggleKey then aT(not D.open) end
+end))
+local acc,frames=0,0
+Q(dU.RS.Heartbeat:Connect(function(dt)
+frames+=1 acc+=dt
+if acc<0.5 then return end
+local fps=mf(frames/acc+0.5)
+frames,acc=0,0
+Live.fps.Set(fps.." FPS",fps>=50 and j.Good or (fps>=30 and j.Warn or j.Bad))
+local ping=0
+pcall(function() ping=mf(Stats.Network.ServerStatsItem["Data Ping"]:GetValue()+0.5) end)
+Live.ping.Set(ping.." ms",ping<120 and j.Good or (ping<250 and j.Warn or j.Bad))
+bT.Text=D.portrait and string.format("%d FPS · %d ms",fps,ping) or string.format("v%s · %d FPS · %d ms",cq,fps,ping)
+local s=an(bn())
+Live.aim.Set(s,s=="LOCK" and j.Bad or (s=="ON" and j.Good or j.Sub))
+if UI.dot then UI.dot.BackgroundColor3=s=="LOCK" and j.Bad or (s=="ON" and j.Good or j.Sub) end
+end))
+Unload=function()
+dn=false
+if D.toolsCleanup then pcall(D.toolsCleanup) end
+pcall(function() dU.RS:UnbindFromRenderStep(RENDER_NAME) end)
+for _,c in fB do pcall(function() c:Disconnect() end) end
+cz()
+bt()
+pcall(function()
+Workspace.Gravity=al.Gravity
+local c=ck() if c then c.FieldOfView=al.FOV end
+local h=ag()
+if h then h.WalkSpeed=al.Walk h.JumpPower=al.Jump end
+end)
+pcall(function() eR:Destroy() end)
+for _,g in {ek,ay,aC,dU.ig} do pcall(function() g:Destroy() end) end
+eF.RSB_Unload=nil
+end
+eF.RSB_Unload=Unload
+
+di("Home")
+D.portrait=nil
+D.open=false
+ap(false)
+dU.boot=function()
+-- [FIX] run only once, even if both the intro and the fallback path call it
+if dU.booted then return end
+dU.booted=true
+D.intro=false
+if bk then bk.Visible=true end
+aT(true)
+F("RSB Hub","Loaded v"..cq,"success")
+end
+if dU.ig then
+am.Visible=false
+if bk then bk.Visible=false end
+dU.P(86,"LOADING LOGO")
+local lt=os.clock()
+while not dU.lg and os.clock()-lt<4 do task.wait(0.05) end
+dU.P(90,"PRELOADING ASSETS")
+do
+local list=ek:GetDescendants()
+local nd,dn2=0,false
+task.spawn(function()
+pcall(function()
+ContentProvider:PreloadAsync(list,function()
+nd+=1
+dU.tp=mx(dU.tp,90+8*math.min(1,nd/#list))
+end)
+end)
+dn2=true
+end)
+lt=os.clock()
+while not dn2 and os.clock()-lt<4 do task.wait(0.05) end
+end
+dU.P(100,"READY")
+dU.rd=true
+else
+dU.boot()
+end
